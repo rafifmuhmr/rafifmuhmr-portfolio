@@ -1,4 +1,17 @@
 {
+  "BookshelfPage": {
+    "visitBook": "Visit book website",
+    "description": "Books on startups, personal finance, interface design, and frontend development.",
+    "categories": {
+      "finance": "Personal Finance",
+      "startup": "Startups"
+    },
+    "books": {
+      "psychologyOfMoney": "How habits, emotions, and personal experiences shape the way people handle money.",
+      "zeroToOne": "Peter Thiel and Blake Masters explore how founders can build something genuinely new.",
+      "leanStartup": "Eric Ries explains how startups can test assumptions, measure results, and learn what to build next."
+    }
+  },
   "Navigation": {
     "services": "Services",
     "resources": "Resources",

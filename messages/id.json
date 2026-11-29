@@ -1,4 +1,17 @@
 {
+  "BookshelfPage": {
+    "visitBook": "Buka situs buku",
+    "description": "Daftar bacaan tentang startup, keuangan pribadi, desain antarmuka, dan pengembangan frontend.",
+    "categories": {
+      "finance": "Keuangan Pribadi",
+      "startup": "Startup"
+    },
+    "books": {
+      "psychologyOfMoney": "Bagaimana kebiasaan, emosi, dan pengalaman pribadi memengaruhi cara orang mengelola uang.",
+      "zeroToOne": "Peter Thiel dan Blake Masters membahas cara pendiri membangun sesuatu yang benar-benar baru.",
+      "leanStartup": "Eric Ries menjelaskan cara startup menguji asumsi, mengukur hasil, dan menentukan apa yang perlu dikembangkan berikutnya."
+    }
+  },
   "Navigation": {
     "services": "Layanan",
     "resources": "Referensi",
