@@ -15,7 +15,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 
 import { StackIcon } from "@/components/home/stack-icon";
-import { pendingMetadata, type PendingPageProps } from "@/components/pages/pending-page";
+import type { PendingPageProps } from "@/components/pages/pending-page";
+import { site } from "@/config/site";
 import { routing } from "@/i18n/routing";
 
 import { BookmarkList } from "./bookmark-list";
@@ -91,7 +92,13 @@ const groups = [
 ] as const;
 
 export async function generateMetadata(props: PendingPageProps) {
-  return pendingMetadata(props, "bookmarks", "/bookmarks");
+  const { locale } = await props.params;
+  if (!hasLocale(routing.locales, locale)) notFound();
+  const nav = await getTranslations({ locale, namespace: "Navigation" });
+  return {
+    title: nav("bookmarks"),
+    alternates: { canonical: `${site.url}/${locale}/bookmarks`, languages: { en: `${site.url}/en/bookmarks`, id: `${site.url}/id/bookmarks` } },
+  };
 }
 
 export default async function BookmarksPage({ params }: PendingPageProps) {

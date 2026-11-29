@@ -19,7 +19,7 @@ export async function generateMetadata({params}: Props): Promise<Metadata> {
   if (!hasLocale(routing.locales, locale)) notFound();
   const project = projects.find((item) => item.slug === slug);
   if (!project) notFound();
-  return {title: project.title, description: project.description[locale], robots: {index: false, follow: true}};
+  return {title: project.title, description: project.description[locale], alternates: {canonical: projectUrl(project, locale), languages: {en: projectUrl(project, "en"), id: projectUrl(project, "id")}}};
 }
 export default async function ProjectPage({params}: Props) {
   const {locale, slug} = await params;

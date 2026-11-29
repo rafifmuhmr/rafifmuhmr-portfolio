@@ -42,9 +42,7 @@ export function BookShelf({ books, locale }: { books: readonly Book[]; locale: L
     <Dialog<Book>>
       {({ payload }) => (
         <>
-          <ShelfRows books={books} booksPerShelf={2} className="grid gap-y-16 sm:hidden" />
-          <ShelfRows books={books} booksPerShelf={3} className="hidden gap-y-24 sm:grid lg:hidden" />
-          <ShelfRows books={books} booksPerShelf={5} className="hidden grid-cols-2 gap-x-20 gap-y-24 lg:grid" />
+          <ShelfRows books={books} />
           {payload && <BookDetails book={payload} locale={locale} />}
         </>
       )}
@@ -75,7 +73,7 @@ function BookDetails({ book, locale }: { book: Book; locale: Locale }) {
       </DialogClose>
       <div className="grid max-h-[calc(100dvh-2rem)] gap-6 overflow-y-auto overscroll-contain rounded-[16px] border border-border bg-popover p-7 pt-12 shadow-xl sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] sm:items-start sm:gap-8 sm:pt-7">
         <Image
-          unoptimized
+          sizes="192px"
           src={book.cover}
           alt=""
           width={book.widthMm}
@@ -85,15 +83,15 @@ function BookDetails({ book, locale }: { book: Book; locale: Locale }) {
         <div className="flex min-w-0 flex-col gap-5 sm:pr-4 md:pr-0">
           <DialogTitle className="text-2xl leading-tight font-semibold tracking-tight wrap-anywhere">{book.title}</DialogTitle>
           <dl className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-5 gap-y-2 text-sm">
-            <dt className="text-muted-foreground">{isIndonesian ? "Penulis" : "Author"}</dt>
+            <dt className="text-neutral-700 dark:text-neutral-300">{isIndonesian ? "Penulis" : "Author"}</dt>
             <dd>{book.author}</dd>
-            <dt className="text-muted-foreground">{isIndonesian ? "Kategori" : "Category"}</dt>
+            <dt className="text-neutral-700 dark:text-neutral-300">{isIndonesian ? "Kategori" : "Category"}</dt>
             <dd>
-              <span className="inline-flex min-h-6 items-center rounded-md border border-border bg-muted px-2 text-xs">
+              <span className="inline-flex min-h-6 items-center rounded-md border border-border bg-muted px-2 text-xs text-foreground">
                 {categories[book.category][locale]}
               </span>
             </dd>
-            <dt className="text-muted-foreground">{ratingLabel}</dt>
+            <dt className="text-neutral-700 dark:text-neutral-300">{ratingLabel}</dt>
             <dd>
               <span className="sr-only">{isIndonesian ? `${rating} dari 5` : `${rating} out of 5`}</span>
               <span aria-hidden="true" className="flex flex-wrap items-center gap-x-2 gap-y-1 leading-none">
@@ -111,14 +109,14 @@ function BookDetails({ book, locale }: { book: Book; locale: Locale }) {
                     );
                   })}
                 </span>
-                <span className="translate-y-px font-mono text-sm/none text-muted-foreground">{rating.toFixed(1)}</span>
+                <span className="translate-y-px font-mono text-sm/none text-neutral-700 dark:text-neutral-300">{rating.toFixed(1)}</span>
               </span>
             </dd>
           </dl>
-          <DialogDescription className="leading-6">{book.description[locale]}</DialogDescription>
+          <DialogDescription className="leading-6 text-neutral-700 dark:text-neutral-300">{book.description[locale]}</DialogDescription>
           {book.href && (
             <Item variant="muted" className="bg-muted dark:bg-muted/50">
-              <ItemContent className="text-muted-foreground">
+              <ItemContent className="text-neutral-700 dark:text-neutral-300">
                 {isIndonesian ? "Cari bukunya" : "Find a copy"}
               </ItemContent>
               <ItemActions>
@@ -126,7 +124,7 @@ function BookDetails({ book, locale }: { book: Book; locale: Locale }) {
                   variant="outline"
                   size="sm"
                   nativeButton={false}
-                  aria-label={isIndonesian ? `Cari buku ${book.title}` : `Find a copy of ${book.title}`}
+                  aria-label={isIndonesian ? `Lihat buku ${book.title}` : `View book: ${book.title}`}
                   render={<a href={book.href} target="_blank" rel="noopener noreferrer" />}
                 >
                   {isIndonesian ? "Lihat buku" : "View book"}
@@ -141,50 +139,40 @@ function BookDetails({ book, locale }: { book: Book; locale: Locale }) {
   );
 }
 
-function ShelfRows({ books, booksPerShelf, className }: {
-  books: readonly Book[];
-  booksPerShelf: 2 | 3 | 5;
-  className: string;
-}) {
-  const compact = booksPerShelf < 5;
-  const shelves = Array.from({ length: Math.ceil(books.length / booksPerShelf) }, (_, index) =>
-    books.slice(index * booksPerShelf, (index + 1) * booksPerShelf)
-  );
-
+function ShelfRows({ books }: { books: readonly Book[] }) {
   return (
-    <div className={`w-full items-end ${className}`}>
-      {shelves.map((shelf) => {
-        const isPartial = shelf.length < booksPerShelf;
-        return (
-          <div key={shelf[0].id} className="w-full min-w-0 max-w-2xl">
-            <ul className={`flex items-end gap-2 px-2 sm:gap-4 sm:px-4 ${compact || isPartial ? "justify-evenly" : ""}`}>
-              {shelf.map((book) => (
-                <li key={book.id} className="group/book relative min-w-0 basis-0 hover:z-10" style={{ flexGrow: book.widthMm, maxWidth: compact || isPartial ? book.widthMm * 0.85 : undefined }}>
-                  <DialogTrigger payload={book} className="relative block w-full cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring after:absolute after:inset-x-0 after:top-full after:h-3 pointer-fine:after:block rounded-[4px] bg-muted shadow-sm motion-safe:transition-[translate,box-shadow] motion-safe:duration-200 motion-safe:pointer-fine:group-hover/book:-translate-y-3 pointer-fine:group-hover/book:shadow-[4px_9px_12px_-4px] pointer-fine:group-hover/book:shadow-black/40 dark:pointer-fine:group-hover/book:shadow-black/80">
-                    <Image
-                      unoptimized
-                      src={book.cover}
-                      alt={`${book.title} — ${book.author}`}
-                      width={book.widthMm}
-                      height={book.heightMm}
-                      className="block h-auto w-full rounded-[4px]"
-                      style={{ aspectRatio: `${book.widthMm} / ${book.heightMm}` }}
-                    />
-                  </DialogTrigger>
-                </li>
-              ))}
-            </ul>
-            <div aria-hidden className="relative isolate">
-              <div className="pointer-events-none absolute inset-x-[4%] top-1.5 -z-10 h-9 rounded-full bg-neutral-900/15 blur-xl dark:bg-black/80" />
-              <div className="pointer-events-none absolute inset-x-[6%] top-1.5 -z-10 hidden h-4 rounded-full bg-neutral-500/10 blur-lg dark:block" />
-              <div className="overflow-hidden rounded-[4px] shadow-[0_4px_7px_-2px] shadow-black/25 dark:shadow-black/85">
-                <div className="h-2.5 bg-linear-to-b from-neutral-200/85 to-neutral-300/85 dark:from-neutral-600/85 dark:via-neutral-700/85 dark:to-neutral-800/85" />
-                <div className="h-0.5 bg-linear-to-b from-neutral-300/85 to-neutral-400/85 dark:from-neutral-800/85 dark:to-neutral-900/85" />
-              </div>
-            </div>
-          </div>
-        );
-      })}
-    </div>
+    <ul className="grid w-full grid-cols-2 items-end gap-y-16 sm:grid-cols-3 sm:gap-y-24 lg:grid-cols-[repeat(5,minmax(0,1fr))_5rem_repeat(5,minmax(0,1fr))]">
+      {books.map((book, index) => (
+        <li
+          key={book.id}
+          className="group/book relative flex min-w-0 justify-center px-1 pb-3 hover:z-10 sm:px-2 lg:col-start-(--shelf-column) max-sm:[&:nth-child(2n+1)>[data-shelf-rail]]:block sm:max-lg:[&:nth-child(3n+1)>[data-shelf-rail]]:block lg:[&:nth-child(5n+1)>[data-shelf-rail]]:block"
+          style={{ "--shelf-column": index % 10 + (index % 10 < 5 ? 1 : 2) } as React.CSSProperties}
+        >
+          <DialogTrigger
+            payload={book}
+            className="relative z-10 block w-full cursor-pointer rounded-[4px] bg-muted shadow-sm after:absolute after:inset-x-0 after:top-full after:h-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring motion-safe:transition-[translate,box-shadow] motion-safe:duration-200 motion-safe:pointer-fine:group-hover/book:-translate-y-3 pointer-fine:group-hover/book:shadow-[4px_9px_12px_-4px] pointer-fine:group-hover/book:shadow-black/40 dark:pointer-fine:group-hover/book:shadow-black/80"
+            style={{ maxWidth: book.widthMm * 0.85 }}
+          >
+            <Image
+              src={book.cover}
+              alt={`${book.title} — ${book.author}`}
+              width={book.widthMm}
+              height={book.heightMm}
+              sizes={`(min-width: 1280px) 112px, (min-width: 1024px) 100px, ${Math.ceil(book.widthMm * 0.85)}px`}
+              loading={index === 0 ? "eager" : undefined}
+              fetchPriority={index === 0 ? "high" : "low"}
+              // Serve the small LCP cover directly, avoiding cold image optimization.
+              unoptimized={index === 0}
+              className="block h-auto w-full rounded-[4px]"
+            />
+          </DialogTrigger>
+          <div
+            aria-hidden="true"
+            data-shelf-rail
+            className="pointer-events-none absolute bottom-0 left-0 hidden h-3 w-[200%] rounded-[4px] bg-linear-to-b from-neutral-200/85 to-neutral-400/85 shadow-[0_6px_12px_-3px] shadow-black/30 sm:w-[300%] lg:w-[500%] dark:from-neutral-600/85 dark:to-neutral-900/85 dark:shadow-black/85"
+          />
+        </li>
+      ))}
+    </ul>
   );
 }

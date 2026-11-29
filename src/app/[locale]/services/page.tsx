@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 
 import { ProjectCard } from "@/components/home/project-card";
 import { buttonVariants } from "@/components/ui/button";
+import { site } from "@/config/site";
 import { projects } from "@/config/projects";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
@@ -27,7 +28,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     getTranslations({ locale, namespace: "ServicesPage" }),
   ]);
 
-  return { title: nav("services"), description: t("description") };
+  return {
+    title: nav("services"),
+    description: t("description"),
+    alternates: { canonical: `${site.url}/${locale}/services`, languages: { en: `${site.url}/en/services`, id: `${site.url}/id/services` } },
+  };
 }
 
 export default async function ServicesPage({ params }: Props) {

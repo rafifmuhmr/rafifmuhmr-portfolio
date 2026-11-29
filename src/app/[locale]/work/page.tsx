@@ -2,6 +2,7 @@ import type {Metadata} from "next";
 import {hasLocale} from "next-intl";
 import {getTranslations, setRequestLocale} from "next-intl/server";
 import {notFound} from "next/navigation";
+import {site} from "@/config/site";
 import {routing} from "@/i18n/routing";
 import { ProjectCard } from "@/components/home/project-card";
 import { ProjectFilters, type ProjectFilter } from "@/components/work/project-filters";
@@ -13,7 +14,8 @@ type Props = {params: Promise<{locale: string}>};
 export async function generateMetadata({params}: Props): Promise<Metadata> {
   const {locale} = await params;
   const t = await getTranslations({locale, namespace: "ProjectDetail"});
-  return {title: t("workTitle"), robots: {index: false, follow: true}};
+  const languages = {en: `${site.url}/en/work`, id: `${site.url}/id/karya`};
+  return {title: t("workTitle"), alternates: {canonical: locale === "id" ? languages.id : languages.en, languages}};
 }
 export default async function WorkPage({params}: Props) {
   const {locale} = await params;

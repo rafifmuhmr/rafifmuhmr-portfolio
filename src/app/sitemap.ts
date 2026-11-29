@@ -1,4 +1,6 @@
 import type {MetadataRoute} from "next";
+import {projects} from "@/config/projects";
+import {projectUrl} from "@/lib/project-markdown";
 import {site} from "@/config/site";
 import {blogPosts} from "@/config/blog";
 import {routing} from "@/i18n/routing";
@@ -11,6 +13,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${site.url}/${locale}`,
       alternates: {languages: {en: `${site.url}/en`, id: `${site.url}/id`, "x-default": `${site.url}/en`}},
     })),
+    ...[
+      ...["about", "services", "bookmarks", "bookshelf"].map((path) => ({
+        en: `${site.url}/en/${path}`,
+        id: `${site.url}/id/${path}`,
+      })),
+      {en: `${site.url}/en/work`, id: `${site.url}/id/karya`},
+      ...projects.map((project) => ({en: projectUrl(project, "en"), id: projectUrl(project, "id")})),
+    ].flatMap((languages) => routing.locales.map((locale) => ({
+      url: languages[locale],
+      alternates: {languages},
+    }))),
     ...(published.length ? routing.locales.map((locale) => ({
       url: `${site.url}/${locale}/blog`,
       alternates: {languages: {en: `${site.url}/en/blog`, id: `${site.url}/id/blog`}},

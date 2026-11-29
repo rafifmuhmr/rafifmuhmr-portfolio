@@ -62,7 +62,7 @@ export function LanguageSwitcher() {
       </svg>
       {routing.locales.map((value) => (
         <button key={value} type="button" aria-pressed={locale === value}
-          aria-label={value === "en" ? "English" : "Bahasa Indonesia"}
+          aria-label={value === "en" ? "EN — English" : "ID — Bahasa Indonesia"}
           disabled={pending}
           onClick={() => changeLanguage(value)}
           className={cn("inline-flex h-6 w-8 shrink-0 items-center justify-center rounded-md px-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-wait",
