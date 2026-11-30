@@ -42,21 +42,19 @@ export async function getExperience(): Promise<Experience[]> {
         {},
         { next: { revalidate: 60 } },
       );
-      if (companies.length) {
-        return companies.map(({ positions, companyLogo, companyLogoDark, ...company }) => {
-          const local = fallback.find(({ id }) => `experience-${id}` === company.id);
-          return {
-            ...company,
-            companyLogo: companyLogo ?? local?.companyLogo,
-            companyLogoDark: companyLogoDark ?? (companyLogo ? undefined : ((local && "companyLogoDark" in local) ? local.companyLogoDark : undefined)),
-            positions: positions.map(({ id, start, end, title, employmentType, description, skills, icon }) => ({
-              id, title: title[language], employmentType: employmentType[language],
-              description: description[language], skills: skills?.[language],
-              employmentPeriod: { start, end: end || undefined }, icon: renderIcon(icon),
-            })),
-          };
-        });
-      }
+      return companies.map(({ positions, companyLogo, companyLogoDark, ...company }) => {
+        const local = fallback.find(({ id }) => `experience-${id}` === company.id);
+        return {
+          ...company,
+          companyLogo: companyLogo ?? local?.companyLogo,
+          companyLogoDark: companyLogoDark ?? (companyLogo ? undefined : ((local && "companyLogoDark" in local) ? local.companyLogoDark : undefined)),
+          positions: positions.map(({ id, start, end, title, employmentType, description, skills, icon }) => ({
+            id, title: title[language], employmentType: employmentType[language],
+            description: description[language], skills: skills?.[language],
+            employmentPeriod: { start, end: end || undefined }, icon: renderIcon(icon),
+          })),
+        };
+      });
     } catch (error) {
       console.error("Could not load published experience from Sanity", error);
     }
