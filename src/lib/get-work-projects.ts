@@ -34,22 +34,20 @@ export const getWorkProjects = cache(async (): Promise<WorkProject[]> => {
         { next: { revalidate: 60 } },
       );
 
-    const bySlug = new Map(published.map(({ featured, format, tool, tags, gallery, ...project }) => [
-      project.slug,
-      {
-        ...project,
-        href: `/work/${project.slug}`,
-        featured: featured ?? false,
-        format: format ?? undefined,
-        tool: tool ?? undefined,
-        tags: { en: tags?.en ?? [], id: tags?.id ?? [] },
-        gallery: gallery ?? [],
-      },
-    ] as const));
+    const ordered = published.map(({ featured, format, tool, tags, gallery, ...project }) => ({
+      ...project,
+      href: `/work/${project.slug}`,
+      featured: featured ?? false,
+      format: format ?? undefined,
+      tool: tool ?? undefined,
+      tags: { en: tags?.en ?? [], id: tags?.id ?? [] },
+      gallery: gallery ?? [],
+    } satisfies WorkProject));
 
-    const ordered = localProjects.map((project) => bySlug.get(project.slug) ?? project);
-    const localSlugs = new Set(localProjects.map((project) => project.slug));
-    return [...ordered, ...Array.from(bySlug.values()).filter((project) => !localSlugs.has(project.slug))];
+    // Keep the established display order for the original projects.
+    const ranks = new Map(localProjects.map(({ slug }, index) => [slug, index]));
+    return ordered
+      .sort((a, b) => (ranks.get(a.slug) ?? ranks.size) - (ranks.get(b.slug) ?? ranks.size));
   } catch (error) {
     console.error("Could not load published projects from Sanity", error);
     return localProjects;

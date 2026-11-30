@@ -37,8 +37,6 @@ export async function getBooks() {
         { next: { revalidate: 60 } }
       );
 
-    if (publishedBooks.length === 0) return books;
-
     return publishedBooks.map(({ gramediaRating, href, ...book }) => ({
       ...book,
       gramediaRating: gramediaRating ?? undefined,
