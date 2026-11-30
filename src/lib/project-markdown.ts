@@ -22,7 +22,7 @@ export function projectMarkdown(project: PortfolioProject, locale: "en" | "id") 
     ...project.process.flatMap((step, index) => [`### ${index + 1}. ${step.title[locale]}`, "", step.description[locale], ""]),
     `## ${id ? "Solusi desain" : "Design solutions"}`, "", project.solution[locale], "",
     `## ${id ? "Gambar proyek" : "Project images"}`, "",
-    ...[project.cover, ...project.gallery].filter(Boolean).map((src, index) => `![${project.title} ${index + 1}](${site.url}${src})`), "",
+    ...[project.cover, ...project.gallery].filter(Boolean).map((src, index) => `![${project.title} ${index + 1}](${new URL(src, site.url).href})`), "",
     `## ${id ? "Hasil desain" : "Deliverables"}`, "", ...project.deliverables[locale].map((item) => `- ${item}`), "",
     `## ${id ? "Hasil & refleksi" : "Outcome & reflection"}`, "", project.reflection[locale], "",
   ].join("\n");

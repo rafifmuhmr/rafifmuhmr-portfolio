@@ -2,11 +2,11 @@ import {ArrowRightUpIcon} from "@solar-icons/react/linear";
 import {ProjectCard} from "./project-card";
 import {getLocale, getTranslations} from "next-intl/server";
 import {Link} from "@/i18n/navigation";
-import {getLatestProjects} from "@/config/projects";
+import {getWorkProjects} from "@/lib/get-work-projects";
 
 export async function SelectedWork() {
-  const [t, locale] = await Promise.all([getTranslations("SelectedWork"), getLocale()]);
-  const projects = getLatestProjects(3);
+  const [t, locale, allProjects] = await Promise.all([getTranslations("SelectedWork"), getLocale(), getWorkProjects()]);
+  const projects = [...allProjects].sort((a, b) => b.year - a.year).slice(0, 3);
   const language = locale === "id" ? "id" : "en";
   return (
     <section id="work" aria-labelledby="selected-work-title" className="min-w-0 py-6 sm:py-8 lg:py-10">
