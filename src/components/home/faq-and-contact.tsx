@@ -3,14 +3,11 @@ import { FaqAccordion } from "@/components/ui/faq-accordion";
 import { buttonVariants } from "@/components/ui/button";
 import { contact } from "@/config/contact";
 
-const topics = ["projects", "idea", "development", "estimate", "brief"] as const;
+import { getFaq } from "@/lib/get-service-content";
 
 export async function HomeFaq() {
-  const t = await getTranslations("HomeFaq");
-  const items = topics.map((topic) => ({
-    question: t(`items.${topic}.question`),
-    answer: t(`items.${topic}.answer`),
-  }));
+  const [t, items] = await Promise.all([getTranslations("HomeFaq"), getFaq()]);
+  if (!items.length) return null;
 
   return (
     <section aria-labelledby="home-faq-title" className="grid gap-8 py-6 sm:py-8 lg:grid-cols-3 lg:gap-x-6 lg:py-10">
