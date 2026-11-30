@@ -6,9 +6,8 @@ import {site} from "@/config/site";
 import {routing} from "@/i18n/routing";
 import { ProjectCard } from "@/components/home/project-card";
 import { ProjectFilters, type ProjectFilter } from "@/components/work/project-filters";
-import { getLatestProjects, projects } from "@/config/projects";
-
-const featuredSlugs = ["pulseco", "payra"];
+import type { PortfolioProject } from "@/config/projects";
+import { getWorkProjects } from "@/lib/get-work-projects";
 
 type Props = {params: Promise<{locale: string}>};
 export async function generateMetadata({params}: Props): Promise<Metadata> {
@@ -21,14 +20,15 @@ export default async function WorkPage({params}: Props) {
   const {locale} = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  const [t, nav, copy] = await Promise.all([
+  const [t, nav, copy, projects] = await Promise.all([
     getTranslations("WorkPage"),
     getTranslations("ProjectDetail"),
     getTranslations("SelectedWork"),
+    getWorkProjects(),
   ]);
-  const all = getLatestProjects(projects.length);
-  const featured = featuredSlugs.flatMap((slug) => all.filter((project) => project.slug === slug));
-  const card = (project: (typeof projects)[number]) => (
+  const all = [...projects].sort((a, b) => b.year - a.year);
+  const featured = projects.filter((project) => project.featured);
+  const card = (project: PortfolioProject) => (
     <ProjectCard key={project.slug} project={project} language={locale} coverPending={copy("coverPending")} />
   );
 

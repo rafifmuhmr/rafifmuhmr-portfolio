@@ -5,7 +5,7 @@ import {notFound} from "next/navigation";
 import {ArrowLeftIcon, ArrowRightUpIcon} from "@solar-icons/react/linear";
 import {Link} from "@/i18n/navigation";
 import {routing} from "@/i18n/routing";
-import {projects} from "@/config/projects";
+import {getWorkProjects} from "@/lib/get-work-projects";
 import {ProjectPageActions} from "@/components/home/project-page-actions";
 import {projectMarkdown, projectUrl} from "@/lib/project-markdown";
 import {ProjectGallery} from "@/components/home/project-gallery";
@@ -17,6 +17,7 @@ type Props = {params: Promise<{locale: string; slug: string}>};
 export async function generateMetadata({params}: Props): Promise<Metadata> {
   const {locale, slug} = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
+  const projects = await getWorkProjects();
   const project = projects.find((item) => item.slug === slug);
   if (!project) notFound();
   return {title: project.title, description: project.description[locale], alternates: {canonical: projectUrl(project, locale), languages: {en: projectUrl(project, "en"), id: projectUrl(project, "id")}}};
@@ -24,6 +25,7 @@ export async function generateMetadata({params}: Props): Promise<Metadata> {
 export default async function ProjectPage({params}: Props) {
   const {locale, slug} = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
+  const projects = await getWorkProjects();
   const project = projects.find((item) => item.slug === slug);
   if (!project) notFound();
   setRequestLocale(locale);
