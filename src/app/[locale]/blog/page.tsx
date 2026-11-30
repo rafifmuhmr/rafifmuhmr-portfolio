@@ -4,7 +4,7 @@ import {notFound} from "next/navigation";
 import {LatestWriting} from "@/components/home/latest-writing";
 import {type PendingPageProps} from "@/components/pages/pending-page";
 import type {Metadata} from "next";
-import {blogPosts} from "@/config/blog";
+import {getBlogPosts} from "@/lib/get-blog-posts";
 import {isPreview, site} from "@/config/site";
 import {getTranslations} from "next-intl/server";
 import {routing} from "@/i18n/routing";
@@ -12,7 +12,7 @@ import {routing} from "@/i18n/routing";
 export async function generateMetadata({params}: PendingPageProps): Promise<Metadata> {
   const {locale} = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
-  const t = await getTranslations({locale, namespace: "LatestWriting"});
+  const [t, blogPosts] = await Promise.all([getTranslations({locale, namespace: "LatestWriting"}), getBlogPosts()]);
   return {title: "Blog", description: t("description"), alternates: {
     canonical: `${site.url}/${locale}/blog`, languages: {en: `${site.url}/en/blog`, id: `${site.url}/id/blog`},
   }, robots: {index: !isPreview && blogPosts.some((post) => !post.preview), follow: !isPreview}};

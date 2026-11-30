@@ -3,7 +3,7 @@ import Image from "next/image";
 import {hasLocale} from "next-intl";
 import {getTranslations, setRequestLocale} from "next-intl/server";
 import {notFound} from "next/navigation";
-import {blogPosts, getReadingMinutes} from "@/config/blog";
+import {getReadingMinutes} from "@/config/blog";
 import {isPreview, site} from "@/config/site";
 import {routing} from "@/i18n/routing";
 import {ProjectPageActions} from "@/components/home/project-page-actions";
@@ -11,17 +11,19 @@ import {Separator} from "@/components/ui/separator";
 import {BlogBreadcrumb} from "@/components/blog/blog-breadcrumb";
 import {TableOfContents} from "@/components/blog/table-of-contents";
 import {DetailNavigation} from "@/components/navigation/detail-navigation";
+import {getBlogPosts} from "@/lib/get-blog-posts";
 import {blogMarkdown, blogUrl} from "@/lib/blog-markdown";
 
 type Props = {params: Promise<{locale: string; slug: string}>};
 
-export function generateStaticParams() {
-  return blogPosts.map((post) => ({slug: post.slug}));
+export async function generateStaticParams() {
+  return (await getBlogPosts()).map((post) => ({slug: post.slug}));
 }
 
 export async function generateMetadata({params}: Props): Promise<Metadata> {
   const {locale, slug} = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
+  const blogPosts = await getBlogPosts();
   const post = blogPosts.find((item) => item.slug === slug);
   if (!post) notFound();
   const url = blogUrl(post, locale);
@@ -37,6 +39,7 @@ export async function generateMetadata({params}: Props): Promise<Metadata> {
 export default async function BlogPostPage({params}: Props) {
   const {locale, slug} = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
+  const blogPosts = await getBlogPosts();
   const post = blogPosts.find((item) => item.slug === slug);
   if (!post) notFound();
   setRequestLocale(locale);

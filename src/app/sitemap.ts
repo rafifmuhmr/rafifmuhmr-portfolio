@@ -2,12 +2,12 @@ import type {MetadataRoute} from "next";
 import {projects} from "@/config/projects";
 import {projectUrl} from "@/lib/project-markdown";
 import {site} from "@/config/site";
-import {blogPosts} from "@/config/blog";
+import {getBlogPosts} from "@/lib/get-blog-posts";
 import {routing} from "@/i18n/routing";
 import {blogUrl} from "@/lib/blog-markdown";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const published = blogPosts.filter((post) => !post.preview);
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const published = (await getBlogPosts()).filter((post) => !post.preview);
   return [
     ...routing.locales.map((locale) => ({
       url: `${site.url}/${locale}`,
