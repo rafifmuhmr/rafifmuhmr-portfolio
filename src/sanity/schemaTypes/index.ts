@@ -6,7 +6,8 @@ import { education } from "./education";
 import { experience } from "./experience";
 import { project } from "./project";
 import { recognition } from "./recognition";
+import { faq, service } from "./service-content";
 
 export const schema: { types: SchemaTypeDefinition[] } = {
-  types: [book, project, blogArticle, bookmark, experience, education, recognition],
+  types: [book, project, blogArticle, bookmark, experience, education, recognition, service, faq],
 };
