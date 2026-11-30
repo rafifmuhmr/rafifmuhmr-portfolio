@@ -1,11 +1,12 @@
 import {ArrowRightUpIcon} from "@solar-icons/react/linear";
 import {getLocale, getTranslations} from "next-intl/server";
-import {blogPosts, getReadingMinutes} from "@/config/blog";
+import {getReadingMinutes} from "@/config/blog";
+import {getBlogPosts} from "@/lib/get-blog-posts";
 import Image from "next/image";
 import {Link} from "@/i18n/navigation";
 
 export async function LatestWriting({all = false}: {all?: boolean} = {}) {
-  const [t, locale] = await Promise.all([getTranslations("LatestWriting"), getLocale()]);
+  const [t, locale, blogPosts] = await Promise.all([getTranslations("LatestWriting"), getLocale(), getBlogPosts()]);
   const language = locale === "id" ? "id" : "en";
   const posts = all ? blogPosts : blogPosts.slice(0, 3);
   const date = new Intl.DateTimeFormat(locale === "id" ? "id-ID" : "en-GB", {
