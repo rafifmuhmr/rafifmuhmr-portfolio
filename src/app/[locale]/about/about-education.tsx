@@ -1,45 +1,12 @@
 import { getTranslations } from "next-intl/server";
 
 import { EducationItem } from "@/vendor/chanhdai/features/portfolio/components/education/education-item";
-import type { Education } from "@/vendor/chanhdai/features/portfolio/types/education";
+
+import { getEducation } from "./get-education";
 
 export async function AboutEducation() {
   const t = await getTranslations("AboutDetails");
-  const education: Education[] = [
-    {
-      id: "stikom-pgri-banyuwangi",
-      school: "STIKOM PGRI Banyuwangi",
-      website: "https://stikombanyuwangi.ac.id/",
-      logo: "/images/education/logo-stikom-pgri-banyuwangi.png",
-      period: { start: "08.2021", end: "09.2025" },
-      level: t("higherEducation"),
-      degree: t("stikomDegree"),
-      fieldOfStudy: t("stikomField"),
-      description: t("stikomDescription"),
-      skills: t.raw("stikomSkills"),
-    },
-    {
-      id: "sma-negeri-1-rogojampi",
-      school: "SMA Negeri 1 Rogojampi",
-      website: "https://sman1rogojampi.sch.id/",
-      logo: "/images/education/logo-sman1-rogojampi.png",
-      period: { start: "08.2015", end: "06.2018" },
-      level: t("seniorSecondary"),
-      fieldOfStudy: t("seniorSecondaryField"),
-      description: t("seniorSecondaryDescription"),
-      skills: t.raw("seniorSecondarySkills"),
-    },
-    {
-      id: "mts-negeri-rogojampi",
-      school: "MTsN 10 Banyuwangi",
-      website: "https://www.mtsn10banyuwangi.sch.id/",
-      logo: "/images/education/logo-mtsn10-banyuwangi.png",
-      period: { start: "08.2011", end: "06.2015" },
-      level: t("juniorSecondary"),
-      description: t("juniorSecondaryDescription"),
-      skills: t.raw("juniorSecondarySkills"),
-    },
-  ];
+  const education = await getEducation();
 
   return (
     <section
