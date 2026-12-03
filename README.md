@@ -231,3 +231,71 @@ It retains the full returned date range, hides leading calendar padding, and
 scrolls horizontally on narrow screens instead of dropping older weeks. The
 initial scroll position shows the most recent activity. Dates are handled as
 UTC calendar dates to avoid shifting days with the visitor's time zone.
+
+### Private dashboard setup
+
+Better Auth handles username and password sign-in, authenticator codes, and sessions.
+Prisma stores auth data in a dedicated `portfolio_admin` schema in Supabase Postgres.
+Sanity continues to manage portfolio content.
+
+1. Create a Supabase project dedicated to dashboard auth. Enable SSL enforcement in
+   Database settings. Keep `portfolio_admin` out of the Data API exposed schemas.
+2. In `.env.local`, set `ADMIN_DATABASE_MIGRATION_URL` to the **Session pooler**
+   connection string (port `5432`). Add `schema=portfolio_admin` and
+   `sslmode=verify-full`. Configure the Supabase CA with `sslrootcert` if your
+   client requires it. Run `bun run prisma migrate deploy` from the project root.
+3. Create a dedicated login role with `CREATE ROLE portfolio_admin_app LOGIN;`.
+   Set its password interactively in `psql` with `\password portfolio_admin_app`.
+   Run the grants below as the migration role after the migration finishes.
+
+```sql
+GRANT USAGE ON SCHEMA portfolio_admin TO portfolio_admin_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON
+  portfolio_admin."user", portfolio_admin."session", portfolio_admin."account",
+  portfolio_admin."verification", portfolio_admin."twoFactor", portfolio_admin."rateLimit"
+TO portfolio_admin_app;
+
+DO $$
+DECLARE
+  auth_table text;
+BEGIN
+  FOREACH auth_table IN ARRAY ARRAY['user', 'session', 'account', 'verification', 'twoFactor', 'rateLimit']
+  LOOP
+    EXECUTE format(
+      'CREATE POLICY admin_app_access ON portfolio_admin.%I FOR ALL TO portfolio_admin_app USING (true) WITH CHECK (true)',
+      auth_table
+    );
+  END LOOP;
+END $$;
+```
+
+4. Set `ADMIN_DATABASE_URL` to the **Transaction pooler** connection string (port
+   `6543`) using `portfolio_admin_app.<project-ref>` and its password, with
+   `sslmode=verify-full`. URL-encode the password. The Node Postgres driver
+   verifies TLS using the Node.js trust store. If a custom CA is required, set
+   `ADMIN_DATABASE_CA` to the PEM from Supabase Database settings.
+5. Set `ADMIN_USERNAME` to your chosen lowercase username, `BETTER_AUTH_URL` to
+   the exact origin you will sign in from, and `BETTER_AUTH_SECRET` to a random
+   secret generated with `openssl rand -base64 48`. Set `ADMIN_BOOTSTRAP_EMAIL`
+   locally to an email you control. Use a private terminal to create and enroll
+   the single owner, then store the authenticator enrollment secret offline.
+
+```zsh
+read -rs 'portfolio_password?New admin password: '
+printf '%s' "$portfolio_password" | bun run scripts/setup-admin.ts
+unset portfolio_password
+```
+
+The setup script prints an authenticator URI, then asks for its current code.
+Treat that URI like a password. Use a separate Supabase project and a separate
+auth secret for development and production. For production enrollment, point the
+local bootstrap configuration to the production project and use the production
+auth secret. Keep the migration URL and bootstrap email local.
+
+On Vercel, set `ADMIN_DATABASE_URL`, `BETTER_AUTH_URL`,
+`BETTER_AUTH_SECRET`, and `ADMIN_USERNAME` in Production. Add
+`ADMIN_DATABASE_CA` if needed. Keep the public
+portfolio available in Preview without these variables. Sign in at
+`/admin/login` on the configured origin and confirm that a password and an
+authenticator code are both required. Run new migrations locally before the
+deployment that uses them.

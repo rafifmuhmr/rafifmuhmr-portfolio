@@ -1,12 +1,14 @@
+import { websitePageMetadata } from "@/lib/website-page-metadata";
 import type { Metadata } from "next";
-import Image from "next/image";
+import { ProfilePhoto } from "./profile-photo";
 import { notFound } from "next/navigation";
 import { ArrowRightIcon, HandShakeIcon } from "@solar-icons/react/linear";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { buttonVariants } from "@/components/ui/button";
 import { IconTile } from "@/components/ui/icon-tile";
-import { contact } from "@/config/contact";
+import { FullBiographyPreview } from "@/components/full-biography-preview";
+import { AboutBiographyText } from "@/components/about-biography-text";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
@@ -24,14 +26,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   const about = await getAboutContent(locale);
-  return {
+  return websitePageMetadata("about", locale, {
     title: about.heading,
     description: about.metadataDescription,
     alternates: {
       canonical: `/${locale}/about`,
       languages: { en: "/en/about", id: "/id/about", "x-default": "/en/about" },
     },
-  };
+  });
 }
 
 export default async function AboutPage({ params }: Props) {
@@ -49,7 +51,7 @@ export default async function AboutPage({ params }: Props) {
         <div className="grid gap-8 py-6 sm:py-8 lg:grid-cols-3 lg:gap-x-6 lg:py-10">
           <header className="space-y-5">
             <IconTile className="size-16 rounded-[12px] p-1 sm:size-19">
-              <Image src={about.photo} alt="" width={72} height={72} sizes="(min-width: 640px) 66px, 54px" className="size-full rounded-md object-cover" />
+              <ProfilePhoto key={about.photo} src={about.photo} />
             </IconTile>
             <h1 className="max-w-md text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
               {about.name}
@@ -60,11 +62,9 @@ export default async function AboutPage({ params }: Props) {
           <section aria-labelledby="about-page-title" className="min-w-0 space-y-6 lg:col-span-2">
             <h2 id="about-page-title" className="text-xl font-semibold tracking-tight">{about.heading}</h2>
             <div className="space-y-5 text-sm leading-7 text-muted-foreground sm:text-base sm:leading-8">
-              <p>{about.intro}</p>
-              <p>{about.journey.split(/<company>([^<]+)<\/company>/g).map((part, index) =>
-                index % 2 === 0 ? part : <a key={index} href={contact.companyUrl} className="font-medium text-foreground underline-offset-4 hover:underline">{part}</a>,
-              )}</p>
-              <p>{about.personal}</p>
+              {about.fullBiography[0] ? <FullBiographyPreview document={about.fullBiography[0]} /> : <AboutBiographyText document={about.intro} />}
+              {about.fullBiography[1] ? <FullBiographyPreview document={about.fullBiography[1]} /> : <AboutBiographyText document={about.journey} />}
+              {about.fullBiography[2] ? <FullBiographyPreview document={about.fullBiography[2]} /> : <AboutBiographyText document={about.personal} />}
             </div>
             <div className="flex flex-wrap gap-3">
               <Link href="/contact" className={cn(buttonVariants({ size: "lg" }), "gap-2 px-4")}>

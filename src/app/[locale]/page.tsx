@@ -1,3 +1,4 @@
+import { websitePageMetadata } from "@/lib/website-page-metadata";
 import { HomeContact, HomeFaq } from "@/components/home/faq-and-contact";
 import { About } from "@/components/home/about";
 import {
@@ -25,7 +26,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
-  return homeMetadata(locale);
+  return websitePageMetadata("home", locale, homeMetadata(locale));
 }
 
 export default async function Home({

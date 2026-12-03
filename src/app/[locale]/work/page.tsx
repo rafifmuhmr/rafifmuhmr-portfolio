@@ -1,3 +1,4 @@
+import { websitePageMetadata } from "@/lib/website-page-metadata";
 import type {Metadata} from "next";
 import {hasLocale} from "next-intl";
 import {getTranslations, setRequestLocale} from "next-intl/server";
@@ -14,7 +15,7 @@ export async function generateMetadata({params}: Props): Promise<Metadata> {
   const {locale} = await params;
   const t = await getTranslations({locale, namespace: "ProjectDetail"});
   const languages = {en: `${site.url}/en/work`, id: `${site.url}/id/karya`};
-  return {title: t("workTitle"), alternates: {canonical: locale === "id" ? languages.id : languages.en, languages}};
+  return websitePageMetadata("work", locale, {title: t("workTitle"), alternates: {canonical: locale === "id" ? languages.id : languages.en, languages}});
 }
 export default async function WorkPage({params}: Props) {
   const {locale} = await params;
