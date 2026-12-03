@@ -1,3 +1,4 @@
+import { websitePageMetadata } from "@/lib/website-page-metadata";
 import { CodeCircleIcon, HandShakeIcon, SelectionIcon } from "@solar-icons/react/linear";
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
@@ -22,11 +23,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     getTranslations({ locale, namespace: "ServicesPage" }),
   ]);
 
-  return {
+  return websitePageMetadata("services", locale, {
     title: nav("services"),
     description: t("description"),
     alternates: { canonical: `${site.url}/${locale}/services`, languages: { en: `${site.url}/en/services`, id: `${site.url}/id/services` } },
-  };
+  });
 }
 
 export default async function ServicesPage({ params }: Props) {

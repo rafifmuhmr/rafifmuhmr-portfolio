@@ -47,6 +47,9 @@ const nextConfig: NextConfig = {
     ];
   },
   cacheComponents: false,
+  experimental: {
+    serverActions: { bodySizeLimit: "6mb" },
+  },
   turbopack: {
     rules: {
       "*.css": {

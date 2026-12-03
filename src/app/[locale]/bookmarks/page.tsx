@@ -1,3 +1,4 @@
+import { websitePageMetadata } from "@/lib/website-page-metadata";
 import Image from "next/image";
 import GoogleFontsIcon from "@thesvg/react/google-fonts";
 import BrandfetchIcon from "@thesvg/react/brandfetch";
@@ -38,10 +39,10 @@ export async function generateMetadata(props: PendingPageProps) {
   const { locale } = await props.params;
   if (!hasLocale(routing.locales, locale)) notFound();
   const nav = await getTranslations({ locale, namespace: "Navigation" });
-  return {
+  return websitePageMetadata("bookmarks", locale, {
     title: nav("bookmarks"),
     alternates: { canonical: `${site.url}/${locale}/bookmarks`, languages: { en: `${site.url}/en/bookmarks`, id: `${site.url}/id/bookmarks` } },
-  };
+  });
 }
 
 export default async function BookmarksPage({ params }: PendingPageProps) {

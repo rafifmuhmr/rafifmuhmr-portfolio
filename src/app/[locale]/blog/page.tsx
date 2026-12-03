@@ -1,3 +1,4 @@
+import { websitePageMetadata } from "@/lib/website-page-metadata";
 import {hasLocale} from "next-intl";
 import {setRequestLocale} from "next-intl/server";
 import {notFound} from "next/navigation";
@@ -13,9 +14,9 @@ export async function generateMetadata({params}: PendingPageProps): Promise<Meta
   const {locale} = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   const [t, blogPosts] = await Promise.all([getTranslations({locale, namespace: "LatestWriting"}), getBlogPosts()]);
-  return {title: "Blog", description: t("description"), alternates: {
+  return websitePageMetadata("blog", locale, {title: "Blog", description: t("description"), alternates: {
     canonical: `${site.url}/${locale}/blog`, languages: {en: `${site.url}/en/blog`, id: `${site.url}/id/blog`},
-  }, robots: {index: !isPreview && blogPosts.some((post) => !post.preview), follow: !isPreview}};
+  }, robots: {index: !isPreview && blogPosts.some((post) => !post.preview), follow: !isPreview}});
 }
 
 export default async function BlogPage({params}: PendingPageProps) {

@@ -1,3 +1,4 @@
+import { websitePageMetadata } from "@/lib/website-page-metadata";
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -21,7 +22,7 @@ export async function generateMetadata({
     getTranslations({ locale, namespace: "BookshelfPage" }),
   ]);
 
-  return {
+  return websitePageMetadata("bookshelf", locale, {
     title: nav("bookshelf"),
     description: t("description"),
     alternates: {
@@ -31,7 +32,7 @@ export async function generateMetadata({
         id: `${site.url}/id/bookshelf`,
       },
     },
-  };
+  });
 }
 
 export default async function Page({ params }: PendingPageProps) {
