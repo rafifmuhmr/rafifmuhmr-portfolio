@@ -15,6 +15,30 @@ const configurationErrors = new Map([
   ["Use ADMIN_DATABASE_CA with sslmode=verify-full and without sslrootcert", "conflicting_database_ca_settings"],
 ]);
 
+const knownErrorCodes = new Set([
+  "P1000", "P1001", "P1002", "P1010", "P1011", "P2021", "P2022", "P2024",
+  "28P01", "3D000", "42501", "42P01", "42703",
+  "ECONNREFUSED", "ECONNRESET", "ETIMEDOUT", "ENOTFOUND", "EAI_AGAIN",
+  "CERT_HAS_EXPIRED", "ERR_TLS_CERT_ALTNAME_INVALID",
+  "SELF_SIGNED_CERT_IN_CHAIN", "UNABLE_TO_GET_ISSUER_CERT_LOCALLY", "UNABLE_TO_VERIFY_LEAF_SIGNATURE",
+]);
+
+function failureReason(error: unknown) {
+  const isTypeError = error instanceof TypeError;
+  for (let depth = 0; depth < 4 && error && typeof error === "object"; depth++) {
+    const failure = error as { message?: unknown; code?: unknown; cause?: unknown };
+    if (typeof failure.code === "string" && knownErrorCodes.has(failure.code)) return failure.code;
+    if (typeof failure.message === "string") {
+      const configuration = configurationErrors.get(failure.message);
+      if (configuration) return configuration;
+      if (failure.message.includes("localStorage")) return "runtime_local_storage_error";
+    }
+    error = failure.cause;
+  }
+
+  return isTypeError ? "runtime_type_error" : "unexpected_error";
+}
+
 export async function POST(request: Request, { params }: { params: Promise<{ path: string[] }> }) {
   const action = (await params).path.join("/");
   if (!publicActions.has(action) || new URL(request.url).pathname !== `${adminAuthPath}/${action}`) {
@@ -46,8 +70,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ pat
     const { twoFactorRedirect } = await response.json();
     return Response.json({ twoFactorRedirect: twoFactorRedirect === true }, { headers: responseHeaders });
   } catch (error) {
-    const reason = error instanceof Error ? configurationErrors.get(error.message) : undefined;
-    console.error("[admin-auth] Request failed", { action, stage, reason: reason ?? "unexpected_error" });
+    console.error("[admin-auth] Request failed", { action, stage, reason: failureReason(error) });
     return new Response(null, { status: 503, headers });
   }
 }
