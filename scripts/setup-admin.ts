@@ -89,7 +89,7 @@ async function setupAdmin() {
 
         try {
           await post("/two-factor/verify-totp", { code });
-          console.log("Owner enrolled. Sign in at /admin/login with your password and authenticator.");
+          console.log("Owner enrolled. Sign in at /desk/login with your password and authenticator.");
           return;
         } catch (error) {
           if (!(error instanceof SetupError) || error.authCode !== "INVALID_CODE") throw error;

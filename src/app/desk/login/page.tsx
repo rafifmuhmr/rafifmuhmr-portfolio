@@ -76,7 +76,7 @@ export default function AdminLogin() {
 
       if (response.ok) {
         if (challenge) {
-          router.replace("/admin");
+          router.replace("/desk");
           router.refresh();
           return;
         }

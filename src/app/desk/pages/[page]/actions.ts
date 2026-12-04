@@ -48,5 +48,5 @@ export async function saveSeo(key: string, revision: string | null, _previous: s
   revalidatePath(page.id);
   // The Indonesian public URL rewrites to the work route.
   if (key === "work") revalidatePath("/id/work");
-  redirect(`/admin/pages/${key}?saved=1`);
+  redirect(`/desk/pages/${key}?saved=1`);
 }

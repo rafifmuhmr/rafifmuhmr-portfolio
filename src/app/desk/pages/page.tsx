@@ -60,7 +60,7 @@ export default async function WebsitePagesPage() {
                         </TableCell>
                         <TableCell className="py-3">
                           <Link
-                            href={`/admin/pages/${key}`}
+                            href={`/desk/pages/${key}`}
                             prefetch={false}
                             aria-label={`Edit SEO for ${label}`}
                             className={buttonVariants({ variant: "outline", size: "sm", className: "whitespace-nowrap" })}

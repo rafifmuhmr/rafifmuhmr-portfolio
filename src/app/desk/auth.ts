@@ -20,5 +20,5 @@ export async function requireAdmin() {
   } catch {
     console.error("Admin session verification failed");
   }
-  redirect("/admin/login");
+  redirect("/desk/login");
 }

@@ -17,7 +17,7 @@ export function SignOutButton() {
         body: "{}",
       });
       if (response.ok) {
-        router.replace("/admin/login");
+        router.replace("/desk/login");
         router.refresh();
         return;
       }

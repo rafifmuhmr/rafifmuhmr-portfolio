@@ -1,4 +1,4 @@
-import { getAdminAuth } from "@/app/admin/auth";
+import { getAdminAuth } from "@/app/desk/auth";
 import { adminAuthPath } from "@/lib/admin/config";
 
 export const runtime = "nodejs";

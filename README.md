@@ -296,6 +296,6 @@ On Vercel, set `ADMIN_DATABASE_URL`, `BETTER_AUTH_URL`,
 `BETTER_AUTH_SECRET`, and `ADMIN_USERNAME` in Production. Add
 `ADMIN_DATABASE_CA` if needed. Keep the public
 portfolio available in Preview without these variables. Sign in at
-`/admin/login` on the configured origin and confirm that a password and an
+`/desk/login` on the configured origin and confirm that a password and an
 authenticator code are both required. Run new migrations locally before the
 deployment that uses them.

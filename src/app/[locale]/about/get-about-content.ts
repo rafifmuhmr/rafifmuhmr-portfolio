@@ -9,7 +9,7 @@ type Locale = "en" | "id";
 type Localized = Record<Locale, string>;
 type ProfileCopy = "uiux" | "frontend" | "graphic" | "heading" | "metadataDescription" | "workCta" | "intro" | "journey" | "personal";
 type PublishedAbout = {
-  profile: Record<ProfileCopy, Localized> & { name: string; fullBiography?: FullBiography | null; biography?: Biography | null; photo: string | null; roles?: AboutRole[] | null; roleOrder?: RoleOrder | null } | null;
+  profile: Record<ProfileCopy, Localized> & { name: string; fullBiography?: FullBiography | null; biography?: Biography | null; roles?: AboutRole[] | null; roleOrder?: RoleOrder | null } | null;
   approach: {
     heading: Localized;
     description: Localized;
@@ -25,7 +25,7 @@ const getPublishedAbout = cache(async (): Promise<PublishedAbout | undefined> =>
     return await client.withConfig({ useCdn: false, perspective: "published" }).fetch<PublishedAbout>(
       `{
         "profile": *[_id == "about-profile" && _type == "aboutProfile"][0]{
-          name, "photo": photo.asset->url, roles, roleOrder, uiux, frontend, graphic, heading,
+          name, roles, roleOrder, uiux, frontend, graphic, heading,
           metadataDescription, workCta, fullBiography, biography, intro, journey, personal
         },
         "approach": *[_id == "design-approach" && _type == "designApproach"][0]{
@@ -54,7 +54,6 @@ export async function getAboutContent(locale: Locale) {
 
   return {
     name: profile?.name || site.owner,
-    photo: profile?.photo ?? "/images/rafifmuhmr-pp.png",
     roles,
     heading: copy("heading"),
     metadataDescription: copy("metadataDescription"),

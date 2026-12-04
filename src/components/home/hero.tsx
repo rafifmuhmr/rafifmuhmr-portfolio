@@ -1,4 +1,5 @@
-import Image from "next/image";
+import {ProfilePhoto} from "@/components/profile-photo";
+import {getProfilePhoto} from "@/lib/profile-photo";
 import {getTranslations} from "next-intl/server";
 import {Link} from "@/i18n/navigation";
 import {buttonVariants} from "@/components/ui/button";
@@ -6,13 +7,13 @@ import {IconTile} from "@/components/ui/icon-tile";
 import {cn} from "@/lib/utils";
 
 export async function Hero() {
-  const t = await getTranslations("Hero");
+  const [t, photo] = await Promise.all([getTranslations("Hero"), getProfilePhoto()]);
 
   return (
     <section aria-labelledby="hero-title" className="grid pt-6 pb-10 sm:pt-8 sm:pb-16 lg:pt-10 lg:pb-26 items-stretch gap-8 sm:gap-10 md:grid-cols-2 md:gap-16 lg:gap-24">
       <div className="flex flex-col justify-between gap-6">
         <IconTile className="size-16 rounded-[12px] p-1 sm:size-19">
-          <Image src="/images/rafifmuhmr-pp.png" alt="Rafif Muhammad Muflihur Rodwa" width={72} height={72} sizes="(min-width: 640px) 66px, 54px" className="size-full rounded-md object-cover" />
+          <ProfilePhoto key={photo} src={photo} alt="Rafif Muhammad Muflihur Rodwa" />
         </IconTile>
         <div className="space-y-3">
           <p className="text-sm font-medium text-muted-foreground">UI/UX Designer</p>
