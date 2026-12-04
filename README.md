@@ -290,12 +290,17 @@ The setup script prints an authenticator URI, then asks for its current code.
 Treat that URI like a password. Use a separate Supabase project and a separate
 auth secret for development and production. For production enrollment, point the
 local bootstrap configuration to the production project and use the production
-auth secret. Keep the migration URL and bootstrap email local.
+auth secret. Keep the migration URL, bootstrap email, and initial `ADMIN_USERNAME` local.
 
 On Vercel, set `ADMIN_DATABASE_URL`, `BETTER_AUTH_URL`,
-`BETTER_AUTH_SECRET`, and `ADMIN_USERNAME` in Production. Add
+and `BETTER_AUTH_SECRET` in Production. Add
 `ADMIN_DATABASE_CA` if needed. Keep the public
 portfolio available in Preview without these variables. Sign in at
 `/desk/login` on the configured origin and confirm that a password and an
 authenticator code are both required. Run new migrations locally before the
 deployment that uses them.
+
+Open **Account** from the dashboard sidebar to change the username or password.
+The dashboard uses a dedicated single-owner database and requires that owner to
+have verified two-factor authentication. After a username change, use the new
+username for sign-in. Password changes revoke other sessions.
