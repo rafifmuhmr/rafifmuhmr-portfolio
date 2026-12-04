@@ -1,6 +1,8 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { websitePages } from "@/config/website-pages";
+import { profilePhotoTag } from "@/lib/profile-photo";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "../auth";
 import { validateFullBiography, type FullBiography } from "@/lib/about-biography";
@@ -78,7 +80,12 @@ export async function saveProfile(revision: string, _previous: { error: string }
     return { error: "Could not update the profile in Sanity. Check write access or reload and try again." };
   }
 
+  if (newPhoto) {
+    updateTag(profilePhotoTag);
+    revalidatePath(websitePages.home.en);
+    revalidatePath(websitePages.home.id);
+  }
   revalidatePath("/en/about");
   revalidatePath("/id/about");
-  redirect("/admin/about?saved=1");
+  redirect("/desk/about?saved=1");
 }
