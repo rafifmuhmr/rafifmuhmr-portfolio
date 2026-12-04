@@ -20,10 +20,10 @@ import {
   projectCategories, projectCopyFields, projectCoverMaxBytes, projectCoverTypes, projectFormats,
   projectLocales, projectPlatforms, type EditableProject,
 } from "../project-fields";
-import { ProjectStatus } from "../project-status";
+import { AdminDocumentStatus } from "../../admin-document-status";
 
-import { ProjectNarrativeEditor } from "./project-narrative-editor";
-import { ProjectItemList } from "./project-item-list";
+import { AdminRichTextEditor } from "../../admin-rich-text-editor";
+import { AdminItemList } from "../../admin-item-list";
 
 type SaveResult = { error: string } | null;
 
@@ -167,7 +167,7 @@ export function ProjectForm({ project, canSave, action }: {
                 {projectCopyFields.map((field) => {
                   const fieldName = `${field.key}.${locale}`;
                   if ("rich" in field) {
-                    return <ProjectNarrativeEditor key={fieldName} id={fieldName} label={field.label} disabled={disabled}
+                    return <AdminRichTextEditor key={fieldName} id={fieldName} label={field.label} disabled={disabled}
                       text={project[field.key]?.[locale] ?? ""} document={project.narrative?.[field.key]?.[locale]} />;
                   }
                   const props = {
@@ -183,7 +183,7 @@ export function ProjectForm({ project, canSave, action }: {
                 })}
                 {(["tags", "deliverables"] as const).map((field) => {
                   const id = `${field}.${locale}`;
-                  return <ProjectItemList key={id} name={id} label={field === "tags" ? "Tags" : "Deliverables"}
+                  return <AdminItemList key={id} name={id} label={field === "tags" ? "Tags" : "Deliverables"}
                     values={project[field]?.[locale]} />;
                 })}
                 <section className="grid gap-2" aria-labelledby={`process-${locale}`}>
@@ -238,7 +238,7 @@ export function ProjectForm({ project, canSave, action }: {
             <Image src={coverUrl} alt="" width={640} height={400} unoptimized={Boolean(previewUrl)}
               className="aspect-[8/5] w-full rounded-md object-cover" />
           ) : <p className="text-sm text-muted-foreground">No cover selected.</p>}
-          <ProjectStatus {...project} />
+          <AdminDocumentStatus {...project} />
         </CardContent>
       </Card>
     </form>

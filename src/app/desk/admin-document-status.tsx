@@ -1,7 +1,6 @@
 import { cn } from "@/lib/utils";
-import type { ProjectSummary } from "./project-fields";
 
-export function ProjectStatus({ published, draft }: Pick<ProjectSummary, "published" | "draft">) {
+export function AdminDocumentStatus({ published, draft }: { published: boolean; draft: boolean }) {
   const label = published ? draft ? "Published · Draft changes" : "Published" : "Draft";
   return (
     <span className={cn(

@@ -1,0 +1,164 @@
+"use client";
+
+import { useState, useTransition, type ReactNode } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { ChevronDownIcon, PencilIcon, SearchIcon } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { AdminNotice } from "../admin-notice";
+import { bulkServiceAction } from "./actions";
+import { AdminDocumentStatus } from "../admin-document-status";
+import { AdminHeading } from "../admin-heading";
+import type { ServiceEntry } from "./service-fields";
+
+const pageSize = 10;
+type Intent = Parameters<typeof bulkServiceAction>[0];
+
+export function ServicesTable({ services, addService, canWrite }: {
+  services: ServiceEntry[];
+  addService: ReactNode;
+  canWrite: boolean;
+}) {
+  const router = useRouter();
+  const [search, setSearch] = useState("");
+  const [pageIndex, setPageIndex] = useState(0);
+  const [selection, setSelection] = useState<string[]>([]);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [notice, setNotice] = useState<{ key: number; title: string; error?: string }>();
+  const [pending, startTransition] = useTransition();
+  const query = search.trim().toLowerCase();
+  const filtered = services.filter(({ title }) => [title?.en, title?.id].join(" ").toLowerCase().includes(query));
+  const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const page = Math.min(pageIndex, pageCount - 1);
+  const visible = filtered.slice(page * pageSize, (page + 1) * pageSize);
+  const selected = visible.filter(({ id }) => selection.includes(id)).map(({ id }) => id);
+
+  function changePage(index: number) {
+    setPageIndex(index);
+    setSelection([]);
+  }
+
+  function run(intent: Intent) {
+    setConfirmDelete(false);
+    startTransition(async () => {
+      try {
+        const result = await bulkServiceAction(intent, selected);
+        const verb = { publish: "published", unpublish: "unpublished", delete: "deleted" }[intent];
+        const changes = `${result.changed} ${result.changed === 1 ? "service" : "services"} ${verb}.`;
+        const error = result.error || [
+          result.failed ? `${result.failed} failed. Reload and try again.` : "",
+          result.incomplete ? `${result.incomplete} need required fields before publishing.` : "",
+        ].filter(Boolean).join(" ");
+        setNotice({
+          key: Date.now(),
+          title: result.changed ? changes : "No services needed this action.",
+          error: error && [result.changed ? changes : "", error].filter(Boolean).join(" "),
+        });
+        setSelection([]);
+        if (result.changed) router.refresh();
+      } catch {
+        setNotice({ key: Date.now(), title: "", error: "Reload and try again." });
+      }
+    });
+  }
+
+  return (
+    <>
+      <AdminHeading title="Services" description="Manage the services displayed on your portfolio." action={
+        <div className="flex items-center gap-2 lg:gap-3">
+          <InputGroup className="min-w-0 flex-1 lg:w-64">
+            <InputGroupAddon><SearchIcon aria-hidden /></InputGroupAddon>
+            <InputGroupInput aria-label="Search services" placeholder="Search services…" value={search} disabled={pending}
+              onChange={(event) => { setSearch(event.target.value); changePage(0); }} />
+          </InputGroup>
+          {addService}
+        </div>
+      } />
+      <div className="grid min-w-0 gap-4">
+        {notice && <AdminNotice key={notice.key} successTitle={notice.title} errorTitle="Could not complete the action." error={notice.error} />}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-muted-foreground" aria-live="polite">{selected.length} selected · Select all applies to this page</p>
+          <DropdownMenu>
+            <DropdownMenuTrigger render={<Button variant="outline" size="sm" />}
+              disabled={!canWrite || !selected.length || pending} aria-label="Bulk service actions">
+              {pending ? "Working…" : "Actions"} <ChevronDownIcon aria-hidden />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={() => run("publish")}>Publish</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => run("unpublish")}>Unpublish</DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem variant="destructive" onClick={() => setConfirmDelete(true)}>Delete</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+        <Card className="min-w-0">
+          <CardContent>
+            <Table className="min-w-[30rem]">
+              <TableHeader>
+                <TableRow>
+                  <TableHead scope="col" className="w-10">
+                    <Checkbox aria-label="Select all services on this page" checked={visible.length > 0 && selected.length === visible.length}
+                      indeterminate={selected.length > 0 && selected.length < visible.length} disabled={!visible.length || pending}
+                      onCheckedChange={(checked) => setSelection(checked ? visible.map(({ id }) => id) : [])} />
+                  </TableHead>
+                  <TableHead scope="col">Service</TableHead>
+                  <TableHead scope="col">Display order</TableHead>
+                  <TableHead scope="col">Status</TableHead>
+                  <TableHead scope="col">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {visible.map(({ id, title, order, publishedRevision, draftRevision }) => {
+                  const name = title?.en || title?.id || "Untitled service";
+                  return (
+                    <TableRow key={id} data-state={selected.includes(id) ? "selected" : undefined}>
+                      <TableCell>
+                        <Checkbox aria-label={`Select ${name}`} checked={selected.includes(id)} disabled={pending}
+                          onCheckedChange={(checked) => setSelection((current) => checked ? [...current, id] : current.filter((item) => item !== id))} />
+                      </TableCell>
+                      <TableHead scope="row">{name}</TableHead>
+                      <TableCell>{order ?? 100}</TableCell>
+                      <TableCell><AdminDocumentStatus published={Boolean(publishedRevision)} draft={Boolean(draftRevision)} /></TableCell>
+                      <TableCell>
+                        <Link href={`/desk/services/${encodeURIComponent(id)}`} aria-label={`Edit ${name}`}
+                          className={buttonVariants({ variant: "outline", size: "sm" })}><PencilIcon aria-hidden /> Edit</Link>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+                {!visible.length && <TableRow><TableCell colSpan={5} className="h-24 text-center text-muted-foreground">No services found.</TableCell></TableRow>}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-muted-foreground" aria-live="polite">
+            {filtered.length} {filtered.length === 1 ? "item" : "items"} · Page {page + 1}
+          </p>
+          {pageCount > 1 && <div className="flex gap-2">
+            <Button size="sm" variant="outline" disabled={page === 0 || pending} onClick={() => changePage(page - 1)}>Previous</Button>
+            <Button size="sm" variant="outline" disabled={page + 1 === pageCount || pending} onClick={() => changePage(page + 1)}>Next</Button>
+          </div>}
+        </div>
+        <Dialog open={confirmDelete} onOpenChange={setConfirmDelete}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Delete {selected.length} {selected.length === 1 ? "service" : "services"}?</DialogTitle>
+              <DialogDescription>This permanently removes the selected services and their drafts from Sanity.</DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setConfirmDelete(false)}>Cancel</Button>
+              <Button variant="destructive" disabled={!selected.length || pending} onClick={() => run("delete")}>Delete</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </div>
+    </>
+  );
+}

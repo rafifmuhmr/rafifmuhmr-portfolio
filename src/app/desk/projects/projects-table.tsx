@@ -11,7 +11,7 @@ import { AdminHeading } from "../admin-heading";
 import { AdminNotice } from "../admin-notice";
 import { bulkProjectAction } from "./[id]/actions";
 import type { ProjectSummary } from "./project-fields";
-import { ProjectStatus } from "./project-status";
+import { AdminDocumentStatus } from "../admin-document-status";
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronDownIcon, PencilIcon, SearchIcon } from "lucide-react";
@@ -130,7 +130,7 @@ export function ProjectsTable({ projects, canWrite, description, addProject }: {
                       </TableHead>
                       <TableCell>{project.category || "—"}</TableCell>
                       <TableCell>{project.year ?? "—"}</TableCell>
-                      <TableCell><ProjectStatus {...project} /></TableCell>
+                      <TableCell><AdminDocumentStatus {...project} /></TableCell>
                       <TableCell>
                         <Link href={`/desk/projects/${encodeURIComponent(project.id)}`}
                           aria-label={`Edit ${project.title || "untitled project"}`}

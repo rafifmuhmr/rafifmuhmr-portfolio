@@ -59,7 +59,7 @@ function NarrativeCanvas({ id, content, disabled, onChange }: {
   );
 }
 
-export function ProjectNarrativeEditor({ id, label, text, document, disabled }: {
+export function AdminRichTextEditor({ id, label, text, document, disabled }: {
   id: string;
   label: string;
   text: string;

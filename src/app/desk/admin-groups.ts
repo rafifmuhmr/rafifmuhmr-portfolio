@@ -13,7 +13,7 @@ export const adminGroups: AdminGroup[] = [
     description: "Project case studies, services, and frequently asked questions.",
     items: [
       { type: "project", label: "Project case studies", href: "/desk/projects" },
-      { type: "service", label: "Services" },
+      { type: "service", label: "Services", href: "/desk/services" },
       { type: "faq", label: "FAQs" },
     ],
   },

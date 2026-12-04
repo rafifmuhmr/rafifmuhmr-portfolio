@@ -1,3 +1,4 @@
+import { RichTextCopy } from "@/components/rich-text-copy";
 import { websitePageMetadata } from "@/lib/website-page-metadata";
 import { CodeCircleIcon, HandShakeIcon, SelectionIcon } from "@solar-icons/react/linear";
 import type { Metadata } from "next";
@@ -54,7 +55,7 @@ export default async function ServicesPage({ params }: Props) {
         </header>
 
         <div className="divide-y divide-border border-y border-border">
-          {services.map(({ id, title, description, deliverables, icon, showDesignExamples }) => {
+          {services.map(({ id, title, description, descriptionRich, deliverables, icon, showDesignExamples }) => {
             const Icon = icon === "code" ? CodeCircleIcon : SelectionIcon;
             return (
               <section
@@ -77,9 +78,7 @@ export default async function ServicesPage({ params }: Props) {
                 </header>
 
                 <div className="min-w-0 space-y-6 lg:col-span-2">
-                  <p className="text-base leading-7 text-muted-foreground">
-                    {description}
-                  </p>
+                  <RichTextCopy document={descriptionRich} text={description} className="text-base leading-7 text-muted-foreground" />
                   {showDesignExamples && designExamples.length > 0 && (
                     <ul className="grid gap-6 sm:grid-cols-2">
                       {designExamples.map((project) => (
