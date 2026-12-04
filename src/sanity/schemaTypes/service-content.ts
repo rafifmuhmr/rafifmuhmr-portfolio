@@ -29,6 +29,12 @@ export const service = defineType({
   fields: [
     localized("title", "string"),
     localized("description", "text"),
+    defineField({
+      name: "descriptionRich",
+      type: "object",
+      hidden: true,
+      fields: ["en", "id"].map((name) => defineField({ name, type: "text" })),
+    }),
     localized("deliverables", "array"),
     defineField({
       name: "icon",

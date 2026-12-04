@@ -23,9 +23,9 @@ function renderNode(node: JSONContent, index: number) {
   }
 }
 
-export function ProjectNarrativeText({ document, text }: { document?: string; text: string }) {
+export function RichTextCopy({ document, text, className = copyClass }: { document?: string; text: string; className?: string }) {
   const parsed = matchedProjectNarrative(document, text);
   return parsed
-    ? <div className={`space-y-3 ${copyClass}`}>{parsed.content?.map(renderNode)}</div>
-    : <p className={`whitespace-pre-wrap ${copyClass}`}>{text}</p>;
+    ? <div className={`space-y-3 ${className}`}>{parsed.content?.map(renderNode)}</div>
+    : <p className={`whitespace-pre-wrap ${className}`}>{text}</p>;
 }

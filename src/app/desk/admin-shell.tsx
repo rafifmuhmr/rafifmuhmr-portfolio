@@ -16,9 +16,9 @@ export async function AdminShell({ title, description, headingAction, children }
   const [session, photo] = await Promise.all([getAdminSession(), getProfilePhoto()]);
   const account = session ? { name: site.owner, email: session.user.email, photo } : null;
   return (
-    <SidebarProvider>
+    <SidebarProvider className="md:h-dvh md:min-h-0 md:overflow-hidden">
       <AdminSidebar groups={adminGroups} account={account} />
-      <SidebarInset>
+      <SidebarInset className="min-w-0 md:min-h-0 md:overflow-y-auto md:overscroll-contain">
         <div className="grid w-full min-w-0 gap-6 p-6">
           {title && <AdminHeading title={title} description={description} action={headingAction} />}
           {children}

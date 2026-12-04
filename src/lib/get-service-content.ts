@@ -7,13 +7,16 @@ type Service = {
   id: string;
   title: string;
   description: string;
+  descriptionRich?: string;
   deliverables: string[];
   icon: "code" | "design";
   showDesignExamples: boolean;
 };
 type Faq = { question: string; answer: string };
 
-async function getPublished<T>(query: string): Promise<T[] | undefined> {
+export const servicesTag = "published-services";
+
+async function getPublished<T>(query: string, tags: string[] = []): Promise<T[] | undefined> {
   if (!process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || !process.env.NEXT_PUBLIC_SANITY_DATASET) return;
 
   try {
@@ -21,7 +24,7 @@ async function getPublished<T>(query: string): Promise<T[] | undefined> {
     return await client.withConfig({ useCdn: false, perspective: "published" }).fetch<T[]>(
       query,
       {},
-      { next: { revalidate: 60 } },
+      { next: { revalidate: 60, tags } },
     );
   } catch (error) {
     console.error("Could not load service or FAQ content from Sanity", error);
@@ -29,22 +32,24 @@ async function getPublished<T>(query: string): Promise<T[] | undefined> {
 }
 
 export async function getServices(): Promise<Service[]> {
-  type PublishedService = Omit<Service, "title" | "description" | "deliverables"> & {
+  type PublishedService = Omit<Service, "title" | "description" | "descriptionRich" | "deliverables"> & {
     title: Localized<string>;
     description: Localized<string>;
+    descriptionRich?: Partial<Localized<string>>;
     deliverables: Localized<string[]>;
   };
   const [locale, entries] = await Promise.all([
     getLocale(),
     getPublished<PublishedService>(`*[_type == "service"] | order(coalesce(order, 100), _id) {
-      "id": _id, title, description, deliverables, icon, showDesignExamples
-    }`),
+      "id": _id, title, description, descriptionRich, deliverables, icon, showDesignExamples
+    }`, [servicesTag]),
   ]);
   const language = locale === "id" ? "id" : "en";
   if (entries) return entries.map((entry) => ({
     ...entry,
     title: entry.title[language],
     description: entry.description[language],
+    descriptionRich: entry.descriptionRich?.[language],
     deliverables: entry.deliverables[language],
   }));
 

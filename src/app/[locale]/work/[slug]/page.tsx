@@ -1,4 +1,4 @@
-import { ProjectNarrativeText } from "@/components/project-narrative-text";
+import { RichTextCopy } from "@/components/rich-text-copy";
 import type {Metadata} from "next";
 import {hasLocale} from "next-intl";
 import {getTranslations, setRequestLocale} from "next-intl/server";
@@ -68,11 +68,11 @@ export default async function ProjectPage({params}: Props) {
       <div className="overflow-hidden rounded-[12px]">{project.cover ? <Image src={project.cover} alt={`${project.title} — ${project.subtitle[locale]}`} width={1800} height={1360} sizes="(min-width: 1280px) 1280px, 100vw" className="h-auto w-full" /> : <ProjectCover title={project.title} label={t("coverPending")} />}</div>
       <section aria-labelledby="project-overview" className="grid gap-4 md:grid-cols-[18rem_minmax(0,1fr)] md:gap-12">
         <h2 id="project-overview" className="text-xl font-semibold tracking-tight">{t("overview")}</h2>
-        <ProjectNarrativeText document={project.narrative?.overview?.[locale]} text={project.overview[locale]} />
+        <RichTextCopy document={project.narrative?.overview?.[locale]} text={project.overview[locale]} />
       </section>
       <section aria-labelledby="project-challenge" className="grid gap-4 md:grid-cols-[18rem_minmax(0,1fr)] md:gap-12">
         <h2 id="project-challenge" className="text-xl font-semibold tracking-tight">{t("challenge")}</h2>
-        <ProjectNarrativeText document={project.narrative?.challenge?.[locale]} text={project.challenge[locale]} />
+        <RichTextCopy document={project.narrative?.challenge?.[locale]} text={project.challenge[locale]} />
       </section>
       <section aria-labelledby="project-process" className="grid gap-4 md:grid-cols-[18rem_minmax(0,1fr)] md:gap-12">
         <h2 id="project-process" className="text-xl font-semibold tracking-tight">{t("process")}</h2>
@@ -89,7 +89,7 @@ export default async function ProjectPage({params}: Props) {
       <section aria-labelledby="project-solution" className="space-y-8 sm:space-y-10">
         <div className="grid gap-4 md:grid-cols-[18rem_minmax(0,1fr)] md:gap-12">
           <h2 id="project-solution" className="text-xl font-semibold tracking-tight">{t("solution")}</h2>
-          <ProjectNarrativeText document={project.narrative?.solution?.[locale]} text={project.solution[locale]} />
+          <RichTextCopy document={project.narrative?.solution?.[locale]} text={project.solution[locale]} />
         </div>
         {project.gallery.length > 0 && <ProjectGallery images={project.gallery} title={project.title} />}
       </section>
@@ -100,7 +100,7 @@ export default async function ProjectPage({params}: Props) {
       <section aria-labelledby="project-reflection" className="grid gap-4 md:grid-cols-[18rem_minmax(0,1fr)] md:gap-12">
         <h2 id="project-reflection" className="text-xl font-semibold tracking-tight">{t("reflection")}</h2>
         <div className="space-y-6">
-          <ProjectNarrativeText document={project.narrative?.reflection?.[locale]} text={project.reflection[locale]} />
+          <RichTextCopy document={project.narrative?.reflection?.[locale]} text={project.reflection[locale]} />
           <a href={project.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm font-medium underline-offset-4 hover:underline">{t("source")}<ArrowRightUpIcon className="size-4" aria-hidden="true" /></a>
         </div>
       </section>

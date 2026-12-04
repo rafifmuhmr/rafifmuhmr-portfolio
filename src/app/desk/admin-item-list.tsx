@@ -6,7 +6,7 @@ import { SortableList } from "@/components/sortable-list";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-export function ProjectItemList({ name, label, values }: { name: string; label: string; values?: string[] }) {
+export function AdminItemList({ name, label, values }: { name: string; label: string; values?: string[] }) {
   const [items, setItems] = useState(() => (values ?? []).map((value, index) => ({ id: String(index), value })));
 
   return (

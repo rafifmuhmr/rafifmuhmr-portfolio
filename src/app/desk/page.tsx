@@ -58,7 +58,7 @@ export default async function AdminPage() {
                   aria-label={href ? `Manage ${label}` : `Open ${label} in Studio`}
                   className={buttonVariants({ variant: "outline", size: "sm" })}
                 >
-                  {href ? "Manage projects" : "Open in Studio"}
+                  {href ? "Manage" : "Open in Studio"}
                 </Link>
               </li>
             ))}
