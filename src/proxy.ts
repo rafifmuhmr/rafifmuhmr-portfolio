@@ -3,5 +3,5 @@ import {routing} from "./i18n/routing";
 
 export default createMiddleware(routing);
 export const config = {
-  matcher: "/((?!api|trpc|studio|admin(?:/|$)|_next|_vercel|.*\\..*).*)",
+  matcher: "/((?!api|trpc|studio|desk(?:/|$)|_next|_vercel|.*\\..*).*)",
 };

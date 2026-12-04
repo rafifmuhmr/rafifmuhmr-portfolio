@@ -1,6 +1,7 @@
 import { websitePageMetadata } from "@/lib/website-page-metadata";
 import type { Metadata } from "next";
-import { ProfilePhoto } from "./profile-photo";
+import { ProfilePhoto } from "@/components/profile-photo";
+import { getProfilePhoto } from "@/lib/profile-photo";
 import { notFound } from "next/navigation";
 import { ArrowRightIcon, HandShakeIcon } from "@solar-icons/react/linear";
 import { hasLocale } from "next-intl";
@@ -40,9 +41,10 @@ export default async function AboutPage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  const [about, nav] = await Promise.all([
+  const [about, nav, photo] = await Promise.all([
     getAboutContent(locale),
     getTranslations("Navigation"),
+    getProfilePhoto(),
   ]);
 
   return (
@@ -51,7 +53,7 @@ export default async function AboutPage({ params }: Props) {
         <div className="grid gap-8 py-6 sm:py-8 lg:grid-cols-3 lg:gap-x-6 lg:py-10">
           <header className="space-y-5">
             <IconTile className="size-16 rounded-[12px] p-1 sm:size-19">
-              <ProfilePhoto key={about.photo} src={about.photo} />
+              <ProfilePhoto key={photo} src={photo} />
             </IconTile>
             <h1 className="max-w-md text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
               {about.name}

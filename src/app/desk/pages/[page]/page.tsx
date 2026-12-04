@@ -18,7 +18,7 @@ export default async function EditSeoPage({ params, searchParams }: { params: Pr
       {saved === "1" && seo && <SeoNotice key={seo._rev} />}
       <div className="grid max-w-5xl gap-6">
         <div>
-          <Link href="/admin/pages" className="inline-flex items-center gap-2 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+          <Link href="/desk/pages" className="inline-flex items-center gap-2 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
             <ArrowLeftIcon className="size-4" aria-hidden="true" />
             Website pages
           </Link>
