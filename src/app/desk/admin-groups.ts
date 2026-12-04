@@ -1,35 +1,43 @@
-export const adminGroups: {
+export type AdminGroup = {
   id: "portfolio" | "profile" | "resources";
   title: string;
-  items: { type: string; label: string; studioId?: string }[];
-}[] = [
+  description: string;
+  editor?: { href: string; label: string };
+  items: { type: string; label: string; studioId?: string; href?: string }[];
+};
+
+export const adminGroups: AdminGroup[] = [
   {
     id: "portfolio",
-    title: "Portfolio",
+    title: "Work & services",
+    description: "Project case studies, services, and frequently asked questions.",
     items: [
-      { type: "project", label: "Projects" },
+      { type: "project", label: "Project case studies", href: "/desk/projects" },
       { type: "service", label: "Services" },
       { type: "faq", label: "FAQs" },
     ],
   },
   {
     id: "profile",
-    title: "Profile",
+    title: "About & career",
+    description: "Profile details, design approach, and career history.",
+    editor: { href: "/desk/about", label: "Profile & biography" },
     items: [
       { type: "designApproach", label: "Design approach", studioId: "design-approach" },
-      { type: "experience", label: "Experience" },
+      { type: "experience", label: "Work experience" },
       { type: "education", label: "Education" },
       { type: "recognition", label: "Recognition" },
-      { type: "stack", label: "Stack", studioId: "portfolio-stack" },
     ],
   },
   {
     id: "resources",
-    title: "Resources",
+    title: "Writing & resources",
+    description: "Blog articles, saved links, reading list, and tools.",
     items: [
       { type: "blogArticle", label: "Blog articles" },
       { type: "bookmark", label: "Bookmarks" },
       { type: "book", label: "Bookshelf" },
+      { type: "stack", label: "Tech stack", studioId: "portfolio-stack" },
     ],
   },
 ];

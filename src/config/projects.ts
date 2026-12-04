@@ -1,3 +1,5 @@
+import type { ProjectNarrative } from "@/lib/project-narrative";
+
 type LocalizedCopy = {en: string; id: string};
 export type PortfolioProject = {
   slug: string;
@@ -10,6 +12,7 @@ export type PortfolioProject = {
   platform: "Web" | "Mobile";
   format?: "socialMedia";
   overview: LocalizedCopy;
+  narrative?: ProjectNarrative;
   challenge: LocalizedCopy;
   process: {title: LocalizedCopy; description: LocalizedCopy}[];
   solution: LocalizedCopy;
