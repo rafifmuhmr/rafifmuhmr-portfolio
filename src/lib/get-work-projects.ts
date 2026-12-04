@@ -16,6 +16,8 @@ const localProjects: WorkProject[] = projects.map((project) => ({
   featured: project.slug === "pulseco" || project.slug === "payra",
 }));
 
+export const workProjectsTag = "work-projects";
+
 export const getWorkProjects = cache(async (): Promise<WorkProject[]> => {
   try {
     const published = await client
@@ -26,12 +28,12 @@ export const getWorkProjects = cache(async (): Promise<WorkProject[]> => {
           "slug": slug.current,
           title, category, platform, format, year, timeline, role, scope, tool,
           featured, sourceUrl, subtitle, description, tags,
-          overview, challenge, process, solution, deliverables, reflection,
+          overview, challenge, process, solution, deliverables, reflection, narrative,
           "cover": cover.asset->url,
           "gallery": gallery[defined(asset->url)].asset->url
         }`,
         {},
-        { next: { revalidate: 60 } },
+        { next: { revalidate: 60, tags: [workProjectsTag] } },
       );
 
     const ordered = published.map(({ featured, format, tool, tags, gallery, ...project }) => ({

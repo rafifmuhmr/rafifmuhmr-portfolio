@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { BookOpenIcon, BriefcaseIcon, ChevronRightIcon, FilesIcon, UserRoundIcon } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -13,7 +14,6 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
-  SidebarMenuAction,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarMenuSub,
@@ -22,6 +22,8 @@ import {
   SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { useDeskHash } from "./use-desk-hash";
+import type { AdminGroup } from "./admin-groups";
 import { AccountMenu, type AccountSummary } from "./account-menu";
 
 const sectionIcons = {
@@ -30,15 +32,17 @@ const sectionIcons = {
   resources: BookOpenIcon,
 };
 
-type SidebarSection = {
-  id: keyof typeof sectionIcons;
-  title: string;
-  items: { type: string; label: string }[];
-};
-
-export function AdminSidebar({ groups, account }: { groups: readonly SidebarSection[]; account: AccountSummary | null }) {
+export function AdminSidebar({ groups, account }: { groups: readonly AdminGroup[]; account: AccountSummary | null }) {
   const pathname = usePathname();
+  const hash = useDeskHash();
+  const location = pathname === "/desk" ? `${pathname}#${hash}` : pathname;
+  const seoActive = pathname === "/desk/pages" || pathname.startsWith("/desk/pages/");
+  const [expanded, setExpanded] = useState<Partial<Record<AdminGroup["id"], { location: string; open: boolean }>>>({});
   const { isMobile, setOpenMobile } = useSidebar();
+
+  function isSectionActive(href: string) {
+    return pathname === href || pathname.startsWith(`${href}/`);
+  }
 
   function closeMobileSidebar() {
     if (isMobile) setOpenMobile(false);
@@ -63,46 +67,63 @@ export function AdminSidebar({ groups, account }: { groups: readonly SidebarSect
       <SidebarContent>
         <nav aria-label="Dashboard sections">
           <SidebarGroup>
-            <SidebarGroupLabel>Workspace</SidebarGroupLabel>
+            <SidebarGroupLabel>Website settings</SidebarGroupLabel>
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton isActive={pathname === "/desk/pages"} render={<Link href="/desk/pages" aria-current={pathname === "/desk/pages" ? "page" : undefined} />} onClick={closeMobileSidebar}>
+                <SidebarMenuButton isActive={seoActive} render={<Link href="/desk/pages" aria-current={seoActive ? "page" : undefined} />} onClick={closeMobileSidebar}>
                   <FilesIcon aria-hidden />
-                  <span>Website pages</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton isActive={pathname === "/desk/about"} render={<Link href="/desk/about" aria-current={pathname === "/desk/about" ? "page" : undefined} />} onClick={closeMobileSidebar}>
-                  <UserRoundIcon aria-hidden />
-                  <span>About profile</span>
+                  <span>Page SEO</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroup>
           <SidebarGroup>
-            <SidebarGroupLabel>Content</SidebarGroupLabel>
+            <SidebarGroupLabel>Content library</SidebarGroupLabel>
             <SidebarMenu>
-              {groups.map(({ id, title, items }, index) => {
+              {groups.map(({ id, title, editor, items }, index) => {
                 const Icon = sectionIcons[id];
+                const groupActive = pathname === editor?.href || items.some(({ href }) => href && isSectionActive(href)) || (pathname === "/desk" && (
+                  hash === id || items.some(({ type }) => hash === `content-${type}`) || (!hash && index === 0)
+                ));
+                const override = expanded[id];
+                const isOpen = override?.location === location ? override.open : groupActive;
+
 
                 return (
-                  <Collapsible key={id} defaultOpen={index === 0} render={<SidebarMenuItem />}>
-                    <SidebarMenuButton render={<a href={`/desk#${id}`} />} onClick={closeMobileSidebar}>
+                  <Collapsible key={id} open={isOpen}
+                    onOpenChange={(open) => setExpanded((current) => ({ ...current, [id]: { location, open } }))}
+                    render={<SidebarMenuItem />}>
+                    <CollapsibleTrigger render={<SidebarMenuButton type="button" />}>
                       <Icon aria-hidden />
                       <span>{title}</span>
-                    </SidebarMenuButton>
-                    <CollapsibleTrigger render={<SidebarMenuAction className="aria-expanded:rotate-90" />} aria-label={`Toggle ${title} links`}>
-                      <ChevronRightIcon aria-hidden />
+                      <ChevronRightIcon aria-hidden className="ml-auto transition-transform [button[aria-expanded=true]_&]:rotate-90 motion-reduce:transition-none" />
                     </CollapsibleTrigger>
                     <CollapsibleContent>
                       <SidebarMenuSub>
-                        {items.map(({ type, label }) => (
-                          <SidebarMenuSubItem key={type}>
-                            <SidebarMenuSubButton render={<a href={`/desk#content-${type}`} />} onClick={closeMobileSidebar}>
-                              {label}
+                        {editor && (
+                          <SidebarMenuSubItem>
+                            <SidebarMenuSubButton isActive={pathname === editor.href}
+                              render={<Link href={editor.href} aria-current={pathname === editor.href ? "page" : undefined} />}
+                              onClick={closeMobileSidebar}>
+                              {editor.label}
                             </SidebarMenuSubButton>
                           </SidebarMenuSubItem>
-                        ))}
+                        )}
+                        {items.map(({ type, label, href }) => {
+                          const active = href ? isSectionActive(href) : pathname === "/desk" && hash === `content-${type}`;
+                          const link = href
+                            ? <Link href={href} aria-current={active ? "page" : undefined} />
+                            : <a href={`/desk#content-${type}`} aria-current={active ? "location" : undefined} />;
+                          return (
+                            <SidebarMenuSubItem key={type}>
+                              <SidebarMenuSubButton isActive={active}
+                                render={link}
+                                onClick={closeMobileSidebar}>
+                                {label}
+                              </SidebarMenuSubButton>
+                            </SidebarMenuSubItem>
+                          );
+                        })}
                       </SidebarMenuSub>
                     </CollapsibleContent>
                   </Collapsible>

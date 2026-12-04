@@ -1,3 +1,4 @@
+import { projectNarrativeFields } from "../../lib/project-narrative";
 import { defineArrayMember, defineField, defineType } from "sanity";
 
 function localizedCopy(name: string, title: string, type: "string" | "text" = "string") {
@@ -89,6 +90,19 @@ export const project = defineType({
     localizedCopy("solution", "Solution", "text"),
     localizedList("deliverables", "Deliverables"),
     localizedCopy("reflection", "Reflection", "text"),
+    defineField({
+      name: "narrative",
+      type: "object",
+      hidden: true,
+      fields: projectNarrativeFields.map((name) => defineField({
+        name,
+        type: "object",
+        fields: [
+          defineField({ name: "en", type: "text" }),
+          defineField({ name: "id", type: "text" }),
+        ],
+      })),
+    }),
   ],
   preview: { select: { title: "title", subtitle: "category", media: "cover" } },
 });
