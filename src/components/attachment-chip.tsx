@@ -35,8 +35,9 @@ export interface AttachmentChipProps extends React.HTMLAttributes<HTMLDivElement
   /** Thumbnail URL for images, e.g. from URL.createObjectURL(file). */
   previewUrl?: string;
   status?: AttachmentStatus;
-  /** Upload progress, 0 to 1. */
+  /** Upload progress, 0 to 1. Omit for an indeterminate upload. */
   progress?: number;
+  progressLabel?: string;
   error?: string;
   onRemove?: () => void;
   onRetry?: () => void;
@@ -107,7 +108,8 @@ export function AttachmentChip({
   type,
   previewUrl,
   status = "ready",
-  progress = 0,
+  progress,
+  progressLabel = "Uploading",
   error,
   onRemove,
   onRetry,
@@ -115,14 +117,17 @@ export function AttachmentChip({
   ...props
 }: AttachmentChipProps) {
   const reduced = useReducedMotion();
-  const pct = Math.round(Math.min(1, Math.max(0, progress)) * 100);
+  const pct = Math.round(Math.min(1, Math.max(0, progress ?? 0)) * 100);
   const circumference = 2 * Math.PI * 16;
   const failed = status === "error";
+  const uploading = status === "uploading";
+  const indeterminate = uploading && progress === undefined;
+  const ringFill = indeterminate ? 25 : uploading ? pct : 100;
 
   // One line for the whole journey: it morphs from "Uploading" to "Reading" to "PDF · 2.4 MB" (or the error).
   const line =
-    status === "uploading" ? "Uploading" : status === "processing" ? "Reading" : failed ? (error ?? "Upload failed") : `${extension(name)}${size !== undefined ? ` · ${formatBytes(size)}` : ""}`;
-  const spoken = status === "uploading" ? `Uploading ${name}` : status === "processing" ? `Reading ${name}` : failed ? `${name}: ${error ?? "Upload failed"}` : `${name} is ready`;
+    status === "uploading" ? progressLabel : status === "processing" ? "Reading" : failed ? (error ?? "Upload failed") : `${extension(name)}${size !== undefined ? ` · ${formatBytes(size)}` : ""}`;
+  const spoken = status === "uploading" ? `${progressLabel} ${name}` : status === "processing" ? `Reading ${name}` : failed ? `${name}: ${error ?? "Upload failed"}` : `${name} is ready`;
 
   return (
     <div
@@ -146,8 +151,8 @@ export function AttachmentChip({
         <svg
           aria-hidden="true"
           viewBox="0 0 36 36"
-          className="absolute inset-0 size-full -rotate-90"
-          style={{ opacity: status === "uploading" ? 1 : 0, transition: reduced ? "none" : `opacity 360ms ${MORPH}` }}
+          className={`absolute inset-0 size-full -rotate-90 ${indeterminate ? "motion-safe:animate-spin" : ""}`}
+          style={{ opacity: uploading ? 1 : 0, transition: reduced ? "none" : `opacity 360ms ${MORPH}` }}
         >
           <circle cx="18" cy="18" r="16" fill="none" strokeWidth="2" className="stroke-border" />
           <circle
@@ -158,7 +163,7 @@ export function AttachmentChip({
             strokeWidth="2"
             strokeLinecap="round"
             strokeDasharray={circumference}
-            strokeDashoffset={circumference * (1 - (status === "uploading" ? pct : 100) / 100)}
+            strokeDashoffset={circumference * (1 - ringFill / 100)}
             className="stroke-foreground transition-[stroke-dashoffset] duration-300 motion-reduce:transition-none"
           />
         </svg>
@@ -170,7 +175,7 @@ export function AttachmentChip({
           <span aria-hidden="true" className={`min-w-0 truncate ${status === "processing" ? SHEEN : ""}`}>
             <TextMorph>{line}</TextMorph>
           </span>
-          <Reveal show={status === "uploading"} reduced={reduced}>
+          <Reveal show={uploading && !indeterminate} reduced={reduced}>
             &nbsp;
             <span aria-hidden="true" className="font-mono tabular-nums">
               <NumberRoll value={pct} suffix="%" duration={400} />

@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createAdminAuth } from "@/lib/admin/config";
@@ -9,16 +10,21 @@ export function getAdminAuth() {
   return adminAuth ??= createAdminAuth();
 }
 
-export async function requireAdmin() {
-  const requestHeaders = await headers();
+export const getAdminSession = cache(async () => {
   try {
-    const { auth, ownerUsername } = getAdminAuth();
-    const session = await auth.api.getSession({ headers: requestHeaders });
-    if (session?.user.username === ownerUsername && session.user.twoFactorEnabled === true) {
-      return session.user.id;
+    const { auth, findOwner } = getAdminAuth();
+    const session = await auth.api.getSession({ headers: await headers() });
+    if (session?.user.twoFactorEnabled === true && (await findOwner())?.id === session.user.id) {
+      return session;
     }
   } catch {
     console.error("Admin session verification failed");
   }
-  redirect("/desk/login");
+  return null;
+});
+
+export async function requireAdmin() {
+  const session = await getAdminSession();
+  if (!session) redirect("/desk/login");
+  return session.user.id;
 }

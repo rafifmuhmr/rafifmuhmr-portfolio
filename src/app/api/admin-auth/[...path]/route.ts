@@ -1,9 +1,9 @@
-import { getAdminAuth } from "@/app/desk/auth";
+import { getAdminAuth, getAdminSession } from "@/app/desk/auth";
 import { adminAuthPath } from "@/lib/admin/config";
 
 export const runtime = "nodejs";
 
-const publicActions = new Set(["sign-in/username", "two-factor/verify-totp", "sign-out"]);
+const publicActions = new Set(["sign-in/username", "two-factor/verify-totp", "sign-out", "change-password"]);
 const headers = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" };
 
 const configurationErrors = new Map([
@@ -51,6 +51,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ pat
     stage = "origin_check";
     if (request.headers.get("origin") !== origin) {
       return new Response(null, { status: 403, headers });
+    }
+
+    if (action === "change-password" && !(await getAdminSession())) {
+      return new Response(null, { status: 401, headers });
     }
 
     stage = "authentication";
