@@ -43,12 +43,16 @@ export function ProfileForm({ profile, canSave, action }: {
   const [clipboardNotice, setClipboardNotice] = useState("");
   const [photo, setPhoto] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string>();
+  const [photoProgress, setPhotoProgress] = useState<number>();
+  const [photoError, setPhotoError] = useState(false);
+  const photoReading = photo !== null && !previewUrl && !photoError;
   const [result, submit, pending] = useActionState(async (previous: SaveResult, data: FormData) => {
     const incompleteLocale = profileLocales.find((language) => roles.some(({ labels }) => !labels[language].trim()));
     if (incompleteLocale) {
       setLocale(incompleteLocale);
       return { error: `Enter every role in ${incompleteLocale === "en" ? "English" : "Indonesian"}.` };
     }
+    if (photo && !previewUrl) return { error: "Wait for the photo preview or select the photo again." };
     if (photo && photo.size > photoMaxBytes) return { error: "Choose a photo up to 5 MB." };
     const encoder = new TextEncoder();
     let bytes = photo?.size ?? 0;
@@ -61,10 +65,35 @@ export function ProfileForm({ profile, canSave, action }: {
   }, null);
 
   useEffect(() => {
-    return () => {
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    if (!photo) return;
+
+    const reader = new FileReader();
+    const started = performance.now();
+    let revealTimer: number | undefined;
+
+    reader.onprogress = (event) => {
+      if (event.lengthComputable && event.total > 0) setPhotoProgress(event.loaded / event.total);
     };
-  }, [previewUrl]);
+    reader.onload = () => {
+      const preview = reader.result;
+      if (typeof preview !== "string") {
+        setPhotoError(true);
+        return;
+      }
+
+      setPhotoProgress(1);
+      // Let fast local reads show the completion transition before revealing the thumbnail.
+      revealTimer = window.setTimeout(() => setPreviewUrl(preview), Math.max(0, 1500 - (performance.now() - started)));
+    };
+    reader.onerror = () => setPhotoError(true);
+    reader.readAsDataURL(photo);
+
+    return () => {
+      window.clearTimeout(revealTimer);
+      reader.onprogress = reader.onload = reader.onerror = null;
+      if (reader.readyState === FileReader.LOADING) reader.abort();
+    };
+  }, [photo]);
 
   return (
     <form action={submit} className="grid w-full min-w-0 max-w-[60rem] items-start gap-6 2xl:max-w-[83.5rem] 2xl:grid-cols-[minmax(0,1fr)_22rem]">
@@ -92,12 +121,20 @@ export function ProfileForm({ profile, canSave, action }: {
                 size={file.size}
                 type={file.type}
                 previewUrl={previewUrl}
-                onRemove={onRemove}
+                status={photoError ? "error" : photoReading ? "uploading" : "ready"}
+                progress={photoProgress}
+                progressLabel="Reading"
+                error={photoError ? "Could not read photo" : undefined}
+                onRemove={pending ? undefined : onRemove}
               />
             )}
             onFilesChange={([selected]) => {
-              setPhoto(selected ?? null);
-              setPreviewUrl(selected ? URL.createObjectURL(selected) : undefined);
+              const nextPhoto = selected ?? null;
+              if (nextPhoto === photo) return;
+              setPhoto(nextPhoto);
+              setPhotoProgress(nextPhoto ? 0 : undefined);
+              setPhotoError(false);
+              setPreviewUrl(undefined);
             }}
           />
           <p className="text-sm text-muted-foreground">JPG, PNG, or WebP up to 5 MB. Leave empty to keep your current photo.</p>
@@ -220,7 +257,7 @@ export function ProfileForm({ profile, canSave, action }: {
           ))}
         </Tabs>
         {!canSave && <p className="text-sm text-muted-foreground">Configure a Sanity write token to enable saving.</p>}
-        <div><Button type="submit" disabled={!canSave || pending}>{pending ? "Saving…" : "Save changes"}</Button></div>
+        <div><Button type="submit" disabled={!canSave || pending || photoReading || photoError}>{pending ? "Saving…" : "Save changes"}</Button></div>
       </div>
       <Card className="2xl:sticky 2xl:top-6">
         <CardHeader>

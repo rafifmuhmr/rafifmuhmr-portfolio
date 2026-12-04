@@ -5,12 +5,14 @@ import { APIError, createAuthMiddleware } from "better-auth/api";
 import { twoFactor, username } from "better-auth/plugins";
 import { PrismaClient } from "../../generated/admin-db/client";
 
+import { isValidNewPassword } from "./password-policy";
+
 export const adminAuthPath = "/api/admin-auth";
 
 export function createAdminAuth(bootstrap = false) {
-  const { ADMIN_DATABASE_URL, ADMIN_DATABASE_CA, BETTER_AUTH_SECRET, BETTER_AUTH_URL, ADMIN_USERNAME } = process.env;
+  const { ADMIN_DATABASE_URL, ADMIN_DATABASE_CA, BETTER_AUTH_SECRET, BETTER_AUTH_URL } = process.env;
   if (!ADMIN_DATABASE_URL || !BETTER_AUTH_SECRET || BETTER_AUTH_SECRET.length < 32 ||
-      !BETTER_AUTH_URL || !ADMIN_USERNAME || !/^[a-z0-9_.]{3,32}$/.test(ADMIN_USERNAME)) {
+      !BETTER_AUTH_URL) {
     throw new Error("Missing or invalid admin configuration");
   }
 
@@ -50,6 +52,15 @@ export function createAdminAuth(bootstrap = false) {
   }, { schema: "portfolio_admin" });
   const prisma = new PrismaClient({ adapter });
 
+  async function findOwner() {
+    const users = await prisma.user.findMany({
+      take: 2,
+      select: { id: true, username: true, twoFactorEnabled: true, twoFactors: { where: { verified: true }, select: { id: true } } },
+    });
+    const owner = users[0];
+    return users.length === 1 && owner?.twoFactorEnabled && owner.twoFactors.length === 1 ? owner : null;
+  }
+
   const auth = betterAuth({
     baseURL: origin.origin,
     basePath: adminAuthPath,
@@ -70,6 +81,7 @@ export function createAdminAuth(bootstrap = false) {
       max: 30,
       customRules: {
         "/sign-in/username": { window: 60, max: 5 },
+        "/change-password": { window: 60, max: 5 },
         "/two-factor/verify-totp": { window: 60, max: 5 },
       },
     },
@@ -77,12 +89,18 @@ export function createAdminAuth(bootstrap = false) {
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
         if (!bootstrap && ctx.path === "/sign-in/username") {
-          const owner = await prisma.user.findUnique({
-            where: { username: ADMIN_USERNAME },
-            select: { twoFactorEnabled: true, twoFactors: { where: { verified: true }, select: { id: true } } },
-          });
-          if (!owner?.twoFactorEnabled || owner.twoFactors.length !== 1) {
+          const owner = await findOwner();
+          const submittedUsername = ctx.body?.username;
+          if (!owner?.username || typeof submittedUsername !== "string" || submittedUsername.toLowerCase() !== owner.username) {
             throw new APIError("UNAUTHORIZED", { message: "Sign-in failed" });
+          }
+        }
+        if (!bootstrap && ctx.path === "/change-password") {
+          if (!isValidNewPassword(ctx.body?.newPassword)) {
+            throw new APIError("BAD_REQUEST", { message: "The new password does not meet the requirements" });
+          }
+          if (ctx.body?.revokeOtherSessions !== true) {
+            throw new APIError("BAD_REQUEST", { message: "Other sessions must be revoked" });
           }
         }
         if (ctx.path === "/two-factor/verify-totp" && ctx.body?.trustDevice) {
@@ -92,5 +110,5 @@ export function createAdminAuth(bootstrap = false) {
     },
   });
 
-  return { auth, prisma, ownerUsername: ADMIN_USERNAME, origin: origin.origin };
+  return { auth, prisma, findOwner, origin: origin.origin };
 }

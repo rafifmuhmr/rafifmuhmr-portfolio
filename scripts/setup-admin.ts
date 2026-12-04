@@ -16,7 +16,11 @@ async function setupAdmin() {
   for await (const chunk of process.stdin) password += chunk;
   password = password.replace(/\r?\n$/, "");
   setupStage = "validating admin configuration";
-  const { auth, prisma, ownerUsername, origin } = createAdminAuth(true);
+  const ownerUsername = process.env.ADMIN_USERNAME;
+  if (!ownerUsername || !/^[a-z0-9_.]{3,32}$/.test(ownerUsername)) {
+    throw new SetupError("Set ADMIN_USERNAME locally for setup. Use 3–32 lowercase letters, numbers, periods, or underscores.");
+  }
+  const { auth, prisma, origin } = createAdminAuth(true);
   const email = process.env.ADMIN_BOOTSTRAP_EMAIL?.trim().toLowerCase();
 
   try {

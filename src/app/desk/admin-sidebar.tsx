@@ -22,7 +22,7 @@ import {
   SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { SignOutButton } from "./sign-out-button";
+import { AccountMenu, type AccountSummary } from "./account-menu";
 
 const sectionIcons = {
   portfolio: BriefcaseIcon,
@@ -36,7 +36,7 @@ type SidebarSection = {
   items: { type: string; label: string }[];
 };
 
-export function AdminSidebar({ groups }: { groups: readonly SidebarSection[] }) {
+export function AdminSidebar({ groups, account }: { groups: readonly SidebarSection[]; account: AccountSummary | null }) {
   const pathname = usePathname();
   const { isMobile, setOpenMobile } = useSidebar();
 
@@ -113,7 +113,7 @@ export function AdminSidebar({ groups }: { groups: readonly SidebarSection[] }) 
         </nav>
       </SidebarContent>
       <SidebarFooter>
-        <SignOutButton />
+        {account && <AccountMenu account={account} />}
       </SidebarFooter>
     </Sidebar>
   );
