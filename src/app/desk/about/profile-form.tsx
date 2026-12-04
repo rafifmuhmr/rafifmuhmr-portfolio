@@ -2,7 +2,7 @@
 
 import { Copy, Ellipsis, Files, Plus, Trash2 } from "lucide-react";
 import Image from "next/image";
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useState } from "react";
 import { AttachmentChip } from "@/components/attachment-chip";
 import { DropZone } from "@/components/drop-zone";
 import { SortableList } from "@/components/sortable-list";
@@ -16,6 +16,7 @@ import { Label } from "@/components/ui/label";
 import { FullBiographyPreview } from "@/components/full-biography-preview";
 import { biographyToEditor, readBiographyDocument } from "@/lib/about-biography";
 import { BiographyEditor } from "./biography-editor";
+import { useImageAttachment } from "../use-image-attachment";
 import { AdminNotice } from "../admin-notice";
 import { photoMaxBytes, profileFields, profileLocales, type Profile, type ProfileField, type ProfileLocale } from "./profile-fields";
 
@@ -42,10 +43,8 @@ export function ProfileForm({ profile, canSave, action }: {
     })));
   const [clipboardNotice, setClipboardNotice] = useState("");
   const [photo, setPhoto] = useState<File | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string>();
-  const [photoProgress, setPhotoProgress] = useState<number>();
-  const [photoError, setPhotoError] = useState(false);
-  const photoReading = photo !== null && !previewUrl && !photoError;
+  const attachment = useImageAttachment(photo);
+  const { previewUrl } = attachment;
   const [result, submit, pending] = useActionState(async (previous: SaveResult, data: FormData) => {
     const incompleteLocale = profileLocales.find((language) => roles.some(({ labels }) => !labels[language].trim()));
     if (incompleteLocale) {
@@ -63,37 +62,6 @@ export function ProfileForm({ profile, canSave, action }: {
     if (photo) data.set("photo", photo);
     return action(previous, data);
   }, null);
-
-  useEffect(() => {
-    if (!photo) return;
-
-    const reader = new FileReader();
-    const started = performance.now();
-    let revealTimer: number | undefined;
-
-    reader.onprogress = (event) => {
-      if (event.lengthComputable && event.total > 0) setPhotoProgress(event.loaded / event.total);
-    };
-    reader.onload = () => {
-      const preview = reader.result;
-      if (typeof preview !== "string") {
-        setPhotoError(true);
-        return;
-      }
-
-      setPhotoProgress(1);
-      // Let fast local reads show the completion transition before revealing the thumbnail.
-      revealTimer = window.setTimeout(() => setPreviewUrl(preview), Math.max(0, 1500 - (performance.now() - started)));
-    };
-    reader.onerror = () => setPhotoError(true);
-    reader.readAsDataURL(photo);
-
-    return () => {
-      window.clearTimeout(revealTimer);
-      reader.onprogress = reader.onload = reader.onerror = null;
-      if (reader.readyState === FileReader.LOADING) reader.abort();
-    };
-  }, [photo]);
 
   return (
     <form action={submit} className="grid w-full min-w-0 max-w-[60rem] items-start gap-6 2xl:max-w-[83.5rem] 2xl:grid-cols-[minmax(0,1fr)_22rem]">
@@ -120,22 +88,11 @@ export function ProfileForm({ profile, canSave, action }: {
                 title={file.name}
                 size={file.size}
                 type={file.type}
-                previewUrl={previewUrl}
-                status={photoError ? "error" : photoReading ? "uploading" : "ready"}
-                progress={photoProgress}
-                progressLabel="Reading"
-                error={photoError ? "Could not read photo" : undefined}
+                {...attachment}
                 onRemove={pending ? undefined : onRemove}
               />
             )}
-            onFilesChange={([selected]) => {
-              const nextPhoto = selected ?? null;
-              if (nextPhoto === photo) return;
-              setPhoto(nextPhoto);
-              setPhotoProgress(nextPhoto ? 0 : undefined);
-              setPhotoError(false);
-              setPreviewUrl(undefined);
-            }}
+            onFilesChange={([selected]) => setPhoto(selected ?? null)}
           />
           <p className="text-sm text-muted-foreground">JPG, PNG, or WebP up to 5 MB. Leave empty to keep your current photo.</p>
         </div>
@@ -257,7 +214,7 @@ export function ProfileForm({ profile, canSave, action }: {
           ))}
         </Tabs>
         {!canSave && <p className="text-sm text-muted-foreground">Configure a Sanity write token to enable saving.</p>}
-        <div><Button type="submit" disabled={!canSave || pending || photoReading || photoError}>{pending ? "Saving…" : "Save changes"}</Button></div>
+        <div><Button type="submit" disabled={!canSave || pending || attachment.status !== "ready"}>{pending ? "Saving…" : "Save changes"}</Button></div>
       </div>
       <Card className="2xl:sticky 2xl:top-6">
         <CardHeader>

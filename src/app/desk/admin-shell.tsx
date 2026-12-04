@@ -1,14 +1,16 @@
 import type { ReactNode } from "react";
-import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { AdminHeading } from "./admin-heading";
 import { adminGroups } from "./admin-groups";
 import { AdminSidebar } from "./admin-sidebar";
 import { getAdminSession } from "./auth";
 import { getProfilePhoto } from "@/lib/profile-photo";
 import { site } from "@/config/site";
 
-export async function AdminShell({ title, description, children }: {
-  title: string;
-  description: string;
+export async function AdminShell({ title, description, headingAction, children }: {
+  title?: string;
+  description?: string;
+  headingAction?: ReactNode;
   children: ReactNode;
 }) {
   const [session, photo] = await Promise.all([getAdminSession(), getProfilePhoto()]);
@@ -18,13 +20,7 @@ export async function AdminShell({ title, description, children }: {
       <AdminSidebar groups={adminGroups} account={account} />
       <SidebarInset>
         <div className="grid w-full min-w-0 gap-6 p-6">
-          <header className="flex items-start gap-3">
-            <SidebarTrigger aria-label="Toggle dashboard sidebar" />
-            <div className="grid gap-2">
-              <h1 id="admin-title" className="text-2xl font-semibold tracking-tight">{title}</h1>
-              <p className="text-sm text-muted-foreground">{description}</p>
-            </div>
-          </header>
+          {title && <AdminHeading title={title} description={description} action={headingAction} />}
           {children}
         </div>
       </SidebarInset>
