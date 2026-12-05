@@ -12,8 +12,9 @@ type Service = {
   icon: "code" | "design";
   showDesignExamples: boolean;
 };
-type Faq = { question: string; answer: string };
+type Faq = { question: string; answer: string; answerRich?: string };
 
+export const faqTag = "published-faqs";
 export const servicesTag = "published-services";
 
 async function getPublished<T>(query: string, tags: string[] = []): Promise<T[] | undefined> {
@@ -67,10 +68,12 @@ export async function getServices(): Promise<Service[]> {
 export async function getFaq(): Promise<Faq[]> {
   const [locale, entries] = await Promise.all([
     getLocale(),
-    getPublished<LocalizedFaq>(`*[_type == "faq"] | order(coalesce(order, 100), _id) {question, answer}`),
+    getPublished<LocalizedFaq>(`*[_type == "faq"] | order(coalesce(order, 100), _id) {question, answer, answerRich}`, [faqTag]),
   ]);
   const language = locale === "id" ? "id" : "en";
-  if (entries) return entries.map(({ question, answer }) => ({ question: question[language], answer: answer[language] }));
+  if (entries) return entries.map(({ question, answer, answerRich }) => ({
+    question: question[language], answer: answer[language], answerRich: answerRich?.[language],
+  }));
 
   const t = await getTranslations("HomeFaq");
   return faqTopics.map((topic) => ({
@@ -79,4 +82,4 @@ export async function getFaq(): Promise<Faq[]> {
   }));
 }
 
-type LocalizedFaq = { question: Localized<string>; answer: Localized<string> };
+type LocalizedFaq = { question: Localized<string>; answer: Localized<string>; answerRich?: Partial<Localized<string>> };

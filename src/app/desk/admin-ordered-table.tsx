@@ -11,19 +11,30 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { AdminNotice } from "../admin-notice";
-import { bulkServiceAction } from "./actions";
-import { AdminDocumentStatus } from "../admin-document-status";
-import { AdminHeading } from "../admin-heading";
-import type { ServiceEntry } from "./service-fields";
+import { AdminNotice } from "./admin-notice";
+import { AdminDocumentStatus } from "./admin-document-status";
+import { AdminHeading } from "./admin-heading";
 
 const pageSize = 10;
-type Intent = Parameters<typeof bulkServiceAction>[0];
+type Intent = "publish" | "unpublish" | "delete";
+type Entry = {
+  id: string;
+  title?: Partial<Record<"en" | "id", string>>;
+  order?: number;
+  publishedRevision: string | null;
+  draftRevision: string | null;
+};
 
-export function ServicesTable({ services, addService, canWrite }: {
-  services: ServiceEntry[];
-  addService: ReactNode;
+export function AdminOrderedTable({ entries, addAction, canWrite, singular, plural, description, columnLabel, basePath, bulkAction }: {
+  entries: Entry[];
+  addAction: ReactNode;
   canWrite: boolean;
+  singular: string;
+  plural: string;
+  description: string;
+  columnLabel: string;
+  basePath: string;
+  bulkAction: (intent: Intent, ids: string[]) => Promise<{ changed: number; failed: number; incomplete: number; error?: string }>;
 }) {
   const router = useRouter();
   const [search, setSearch] = useState("");
@@ -33,7 +44,7 @@ export function ServicesTable({ services, addService, canWrite }: {
   const [notice, setNotice] = useState<{ key: number; title: string; error?: string }>();
   const [pending, startTransition] = useTransition();
   const query = search.trim().toLowerCase();
-  const filtered = services.filter(({ title }) => [title?.en, title?.id].join(" ").toLowerCase().includes(query));
+  const filtered = entries.filter(({ title }) => [title?.en, title?.id].join(" ").toLowerCase().includes(query));
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
   const page = Math.min(pageIndex, pageCount - 1);
   const visible = filtered.slice(page * pageSize, (page + 1) * pageSize);
@@ -48,16 +59,16 @@ export function ServicesTable({ services, addService, canWrite }: {
     setConfirmDelete(false);
     startTransition(async () => {
       try {
-        const result = await bulkServiceAction(intent, selected);
+        const result = await bulkAction(intent, selected);
         const verb = { publish: "published", unpublish: "unpublished", delete: "deleted" }[intent];
-        const changes = `${result.changed} ${result.changed === 1 ? "service" : "services"} ${verb}.`;
+        const changes = `${result.changed} ${result.changed === 1 ? singular : plural} ${verb}.`;
         const error = result.error || [
           result.failed ? `${result.failed} failed. Reload and try again.` : "",
           result.incomplete ? `${result.incomplete} need required fields before publishing.` : "",
         ].filter(Boolean).join(" ");
         setNotice({
           key: Date.now(),
-          title: result.changed ? changes : "No services needed this action.",
+          title: result.changed ? changes : `No ${plural} needed this action.`,
           error: error && [result.changed ? changes : "", error].filter(Boolean).join(" "),
         });
         setSelection([]);
@@ -70,14 +81,14 @@ export function ServicesTable({ services, addService, canWrite }: {
 
   return (
     <>
-      <AdminHeading title="Services" description="Manage the services displayed on your portfolio." action={
+      <AdminHeading title={plural[0].toUpperCase() + plural.slice(1)} description={description} action={
         <div className="flex items-center gap-2 lg:gap-3">
           <InputGroup className="min-w-0 flex-1 lg:w-64">
             <InputGroupAddon><SearchIcon aria-hidden /></InputGroupAddon>
-            <InputGroupInput aria-label="Search services" placeholder="Search services…" value={search} disabled={pending}
+            <InputGroupInput aria-label={`Search ${plural}`} placeholder={`Search ${plural}…`} value={search} disabled={pending}
               onChange={(event) => { setSearch(event.target.value); changePage(0); }} />
           </InputGroup>
-          {addService}
+          {addAction}
         </div>
       } />
       <div className="grid min-w-0 gap-4">
@@ -86,7 +97,7 @@ export function ServicesTable({ services, addService, canWrite }: {
           <p className="text-sm text-muted-foreground" aria-live="polite">{selected.length} selected · Select all applies to this page</p>
           <DropdownMenu>
             <DropdownMenuTrigger render={<Button variant="outline" size="sm" />}
-              disabled={!canWrite || !selected.length || pending} aria-label="Bulk service actions">
+              disabled={!canWrite || !selected.length || pending} aria-label={`Bulk ${singular} actions`}>
               {pending ? "Working…" : "Actions"} <ChevronDownIcon aria-hidden />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
@@ -103,11 +114,11 @@ export function ServicesTable({ services, addService, canWrite }: {
               <TableHeader>
                 <TableRow>
                   <TableHead scope="col" className="w-10">
-                    <Checkbox aria-label="Select all services on this page" checked={visible.length > 0 && selected.length === visible.length}
+                    <Checkbox aria-label={`Select all ${plural} on this page`} checked={visible.length > 0 && selected.length === visible.length}
                       indeterminate={selected.length > 0 && selected.length < visible.length} disabled={!visible.length || pending}
                       onCheckedChange={(checked) => setSelection(checked ? visible.map(({ id }) => id) : [])} />
                   </TableHead>
-                  <TableHead scope="col">Service</TableHead>
+                  <TableHead scope="col">{columnLabel}</TableHead>
                   <TableHead scope="col">Display order</TableHead>
                   <TableHead scope="col">Status</TableHead>
                   <TableHead scope="col">Actions</TableHead>
@@ -115,7 +126,7 @@ export function ServicesTable({ services, addService, canWrite }: {
               </TableHeader>
               <TableBody>
                 {visible.map(({ id, title, order, publishedRevision, draftRevision }) => {
-                  const name = title?.en || title?.id || "Untitled service";
+                  const name = title?.en || title?.id || `Untitled ${singular}`;
                   return (
                     <TableRow key={id} data-state={selected.includes(id) ? "selected" : undefined}>
                       <TableCell>
@@ -126,13 +137,13 @@ export function ServicesTable({ services, addService, canWrite }: {
                       <TableCell>{order ?? 100}</TableCell>
                       <TableCell><AdminDocumentStatus published={Boolean(publishedRevision)} draft={Boolean(draftRevision)} /></TableCell>
                       <TableCell>
-                        <Link href={`/desk/services/${encodeURIComponent(id)}`} aria-label={`Edit ${name}`}
+                        <Link href={`${basePath}/${encodeURIComponent(id)}`} aria-label={`Edit ${name}`}
                           className={buttonVariants({ variant: "outline", size: "sm" })}><PencilIcon aria-hidden /> Edit</Link>
                       </TableCell>
                     </TableRow>
                   );
                 })}
-                {!visible.length && <TableRow><TableCell colSpan={5} className="h-24 text-center text-muted-foreground">No services found.</TableCell></TableRow>}
+                {!visible.length && <TableRow><TableCell colSpan={5} className="h-24 text-center text-muted-foreground">No {plural} found.</TableCell></TableRow>}
               </TableBody>
             </Table>
           </CardContent>
@@ -149,8 +160,8 @@ export function ServicesTable({ services, addService, canWrite }: {
         <Dialog open={confirmDelete} onOpenChange={setConfirmDelete}>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Delete {selected.length} {selected.length === 1 ? "service" : "services"}?</DialogTitle>
-              <DialogDescription>This permanently removes the selected services and their drafts from Sanity.</DialogDescription>
+              <DialogTitle>Delete {selected.length} {selected.length === 1 ? singular : plural}?</DialogTitle>
+              <DialogDescription>This permanently removes the selected {plural} and their drafts from Sanity.</DialogDescription>
             </DialogHeader>
             <DialogFooter>
               <Button variant="outline" onClick={() => setConfirmDelete(false)}>Cancel</Button>

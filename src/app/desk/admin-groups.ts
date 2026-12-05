@@ -14,7 +14,7 @@ export const adminGroups: AdminGroup[] = [
     items: [
       { type: "project", label: "Project case studies", href: "/desk/projects" },
       { type: "service", label: "Services", href: "/desk/services" },
-      { type: "faq", label: "FAQs" },
+      { type: "faq", label: "FAQs", href: "/desk/faqs" },
     ],
   },
   {
