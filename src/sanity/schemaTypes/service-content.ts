@@ -52,6 +52,16 @@ export const faq = defineType({
   name: "faq",
   title: "FAQ",
   type: "document",
-  fields: [localized("question", "string"), localized("answer", "text"), order],
+  fields: [
+    localized("question", "string"),
+    localized("answer", "text"),
+    defineField({
+      name: "answerRich",
+      type: "object",
+      hidden: true,
+      fields: ["en", "id"].map((name) => defineField({ name, type: "text" })),
+    }),
+    order,
+  ],
   preview: { select: { title: "question.en" } },
 });

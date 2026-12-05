@@ -4,6 +4,7 @@ import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { projectNarrativeText, readProjectNarrative } from "@/lib/project-narrative";
 import { servicesTag } from "@/lib/get-service-content";
+import { bulkAdminDocuments } from "../admin-bulk-documents";
 import { requireAdmin } from "../auth";
 import { getServiceVersions, serviceClient, serviceWriteToken, validServiceId } from "./service-data";
 import { serviceIcons, serviceLocales, type ServiceFields } from "./service-fields";
@@ -97,49 +98,12 @@ export async function bulkServiceAction(intent: "publish" | "unpublish" | "delet
   }
 
   const writer = serviceClient();
-  let changed = 0;
-  let failed = 0;
-  let incomplete = 0;
-  for (const id of new Set(ids)) {
-    try {
-      const { draft, published } = await getServiceVersions(id, writer);
-      if (intent === "publish" && draft) {
-        if (incompleteServiceLocale(draft) || !Number.isSafeInteger(draft.order) || (draft.order ?? 0) < 1) {
-          incomplete++;
-          continue;
-        }
-        await writer.action({
-          actionType: "sanity.action.document.publish",
-          draftId: draft._id,
-          publishedId: id,
-          ifDraftRevisionId: draft._rev,
-          ...(published ? { ifPublishedRevisionId: published._rev } : {}),
-        });
-      } else if (intent === "unpublish" && published) {
-        await writer.action({
-          actionType: "sanity.action.document.unpublish",
-          draftId: `drafts.${id}`,
-          publishedId: id,
-        });
-      } else if (intent === "delete" && (draft || published)) {
-        const transaction = writer.transaction();
-        for (const doc of [draft, published]) {
-          if (!doc) continue;
-          transaction.patch(doc._id, (patch) => patch.ifRevisionId(doc._rev).set({ title: doc.title ?? {} }));
-          transaction.delete(doc._id);
-        }
-        await transaction.commit();
-      } else {
-        continue;
-      }
-      changed++;
-    } catch {
-      failed++;
-    }
-  }
-  if (changed) {
+  const result = await bulkAdminDocuments(writer, intent, ids, (id) => getServiceVersions(id, writer),
+    (draft) => !incompleteServiceLocale(draft) && Number.isSafeInteger(draft.order) && (draft.order ?? 0) >= 1,
+    (doc) => ({ title: doc.title ?? {} }));
+  if (result.changed) {
     revalidatePath("/desk/services");
     updateTag(servicesTag);
   }
-  return { changed, failed, incomplete };
+  return result;
 }

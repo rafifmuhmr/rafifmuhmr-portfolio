@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { RichTextCopy } from "@/components/rich-text-copy";
 import { FaqAccordion } from "@/components/ui/faq-accordion";
 import { buttonVariants } from "@/components/ui/button";
 import { contact } from "@/config/contact";
@@ -15,7 +16,9 @@ export async function HomeFaq() {
         <h2 id="home-faq-title" className="text-xl font-semibold tracking-tight">{t("title")}</h2>
         <p className="text-sm leading-6 text-muted-foreground">{t("description")}</p>
       </div>
-      <FaqAccordion className="min-w-0 lg:col-span-2" type="single" items={items} />
+      <FaqAccordion className="min-w-0 lg:col-span-2" type="single" items={items.map(({ question, answer, answerRich }) => ({
+        question, answer: <RichTextCopy document={answerRich} text={answer} className="text-inherit" />,
+      }))} />
     </section>
   );
 }
