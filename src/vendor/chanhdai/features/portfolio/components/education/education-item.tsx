@@ -1,3 +1,4 @@
+import { AlignedMarkdownCopy } from "@/components/rich-text-copy";
 import Image from "next/image"
 import { AltArrowDownIcon, AltArrowUpIcon, SquareAcademicCapIcon } from "@solar-icons/react/linear"
 
@@ -94,7 +95,7 @@ export function EducationItem({ item }: { item: Education }) {
         <CollapsibleContent className="h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-200 ease-out data-ending-style:h-0 data-starting-style:h-0 motion-reduce:transition-none">
           {item.description && (
             <div className="typeset typeset-description pt-3 pb-1 pl-9">
-              <Markdown allowRawHtml={false}>{item.description}</Markdown>
+              <AlignedMarkdownCopy markdown={item.description} fallback={<Markdown allowRawHtml={false}>{item.description}</Markdown>} />
             </div>
           )}
         </CollapsibleContent>

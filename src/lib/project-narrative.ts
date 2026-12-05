@@ -5,12 +5,14 @@ export const projectNarrativeFields = ["overview", "challenge", "solution", "ref
 export type ProjectNarrativeField = (typeof projectNarrativeFields)[number];
 export type ProjectNarrative = Partial<Record<ProjectNarrativeField, Partial<Record<"en" | "id", string>>>>;
 
+export const textAlignments = ["left", "center", "right", "justify"] as const;
+
 const allowedChildren: Record<string, readonly string[]> = {
-  doc: ["paragraph", "bulletList", "orderedList"],
+  doc: ["paragraph", "bulletList", "orderedList", "horizontalRule"],
   paragraph: ["text", "hardBreak"],
   bulletList: ["listItem"],
   orderedList: ["listItem"],
-  listItem: ["paragraph", "bulletList", "orderedList"],
+  listItem: ["paragraph", "bulletList", "orderedList", "horizontalRule"],
 };
 
 export function readProjectNarrative(value: unknown): JSONContent | undefined {
@@ -23,14 +25,14 @@ export function readProjectNarrative(value: unknown): JSONContent | undefined {
     if (type === "text") {
       if (typeof node.text !== "string" || !node.text.length) throw new Error();
       const marks = (node.marks ?? []).map((mark) => {
-        if (mark.type === "bold" || mark.type === "italic") return { type: mark.type };
+        if (mark.type === "bold" || mark.type === "italic" || mark.type === "underline") return { type: mark.type };
         const href = mark.type === "link" && safeBiographyLink(mark.attrs?.href);
         if (!href) throw new Error();
         return { type: "link", attrs: { href } };
       });
       return { type, text: node.text, ...(marks.length ? { marks } : {}) };
     }
-    if (type === "hardBreak") return { type };
+    if (type === "hardBreak" || type === "horizontalRule") return { type };
     const allowed = allowedChildren[type];
     if (!Array.isArray(allowed)) throw new Error();
     const content = (node.content ?? []).map((child) => {
@@ -40,9 +42,11 @@ export function readProjectNarrative(value: unknown): JSONContent | undefined {
     if ((type !== "paragraph" && !content.length) ||
         (type === "listItem" && content[0]?.type !== "paragraph")) throw new Error();
     const start = node.attrs?.start;
+    const textAlign = textAlignments.find((alignment) => alignment === node.attrs?.textAlign);
     return {
       type,
       ...(type === "orderedList" && Number.isInteger(start) && start >= 1 && start <= 9999 ? { attrs: { start } } : {}),
+      ...(type === "paragraph" && textAlign ? { attrs: { textAlign } } : {}),
       content,
     };
   }
