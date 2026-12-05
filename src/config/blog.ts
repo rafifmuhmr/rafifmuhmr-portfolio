@@ -2,16 +2,18 @@ type Localized<T> = {en: T; id: T};
 export type BlogLocale = "en" | "id";
 export type BlogPost = {
   slug: string;
+  slugId?: string;
+  previousSlugs?: string[];
   date: string;
   preview: boolean;
   cover: string | null;
   coverAlt: Localized<string>;
-  coverCredit: {name: string; url: string; license: string};
+  coverCredit?: {name: string; url: string; license: string};
   references: {title: string; url: string}[];
   title: Localized<string>;
   description: Localized<string>;
   category: Localized<string>;
-  sections: {id: string; title: Localized<string>; paragraphs: Localized<string[]>}[];
+  sections: {id: string; title: Localized<string>; paragraphs: Localized<string[]>; richContent?: Partial<Localized<string>>}[];
 };
 
 // Original bilingual articles. Dates use the publication date, not the source photo date.

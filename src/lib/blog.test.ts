@@ -1,7 +1,7 @@
 import {strict as assert} from "node:assert";
 import {test} from "node:test";
 import {blogPosts, getReadingMinutes} from "../config/blog";
-import {blogMarkdown, blogUrl} from "./blog-markdown";
+import {blogMarkdown, blogSlug, blogUrl, resolveBlogPost} from "./blog-markdown";
 import {GET} from "../app/[locale]/blog/[slug]/markdown/route";
 import {getPathname} from "../i18n/navigation";
 
@@ -49,6 +49,7 @@ test("published articles have local covers, credits and verifiable references", 
     assert.ok(post.cover?.startsWith("/images/blog/"));
     assert.ok(existsSync(`public${post.cover}`), `Missing cover: ${post.slug}`);
     assert.ok(post.coverAlt.en.length > 10 && post.coverAlt.id.length > 10);
+    assert.ok(post.coverCredit);
     assert.equal(new URL(post.coverCredit.url).hostname, "unsplash.com");
     assert.equal(post.coverCredit.license, "https://unsplash.com/license");
     assert.equal(new Set(post.sections.map((section) => section.id)).size, post.sections.length);
@@ -61,4 +62,17 @@ test("published articles have local covers, credits and verifiable references", 
     assert.ok(post.references.length > 0);
     assert.ok(post.references.every((reference) => new URL(reference.url).protocol === "https:"));
   }
+});
+
+test("localized blog slugs resolve across languages and preserve old links", () => {
+  const legacy = blogPosts[0];
+  const localized = { ...legacy, slugId: "judul-artikel", previousSlugs: ["judul-lama"] };
+
+  assert.equal(blogSlug(legacy, "id"), legacy.slug);
+  assert.ok(blogUrl(localized, "id").endsWith("/id/blog/judul-artikel"));
+  assert.ok(blogUrl(localized, "en").endsWith(`/en/blog/${legacy.slug}`));
+  assert.equal(resolveBlogPost([localized], "id", legacy.slug), localized);
+  assert.equal(resolveBlogPost([localized], "en", "judul-artikel"), localized);
+  assert.equal(resolveBlogPost([localized], "id", "judul-lama"), localized);
+  assert.equal(resolveBlogPost([localized], "id", "missing"), undefined);
 });

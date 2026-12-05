@@ -1,8 +1,9 @@
 import { cache } from "react";
 import { blogPosts, type BlogPost } from "@/config/blog";
 
-type PublishedArticle = Omit<BlogPost, "preview" | "references"> & {
+type PublishedArticle = Omit<BlogPost, "preview" | "references" | "coverCredit"> & {
   references: BlogPost["references"] | null;
+  coverCredit: BlogPost["coverCredit"] | null;
 };
 
 export const getBlogPosts = cache(async (): Promise<BlogPost[]> => {
@@ -17,10 +18,10 @@ export const getBlogPosts = cache(async (): Promise<BlogPost[]> => {
       .fetch<PublishedArticle[]>(
         `*[_type == "blogArticle" && defined(slug.current)]
           | order(date desc, _createdAt asc, slug.current asc) {
-          "slug": slug.current,
+          "slug": slug.current, "slugId": slugId.current, previousSlugs,
           date, title, description, category, coverAlt, coverCredit,
           "cover": cover.asset->url,
-          sections[]{id, title, paragraphs},
+          sections[]{id, title, paragraphs, richContent},
           references[]{title, url}
         }`,
         {},
@@ -30,6 +31,7 @@ export const getBlogPosts = cache(async (): Promise<BlogPost[]> => {
     return articles.map((article) => ({
       ...article,
       preview: false,
+      coverCredit: article.coverCredit ?? undefined,
       references: article.references ?? [],
     }));
   } catch (error) {

@@ -1,6 +1,7 @@
 import {ArrowRightUpIcon} from "@solar-icons/react/linear";
 import {getLocale, getTranslations} from "next-intl/server";
 import {getReadingMinutes} from "@/config/blog";
+import {blogSlug} from "@/lib/blog-markdown";
 import {getBlogPosts} from "@/lib/get-blog-posts";
 import Image from "next/image";
 import {Link} from "@/i18n/navigation";
@@ -28,7 +29,7 @@ export async function LatestWriting({all = false}: {all?: boolean} = {}) {
         {posts.map((post) => (
           <li key={post.slug} className="min-w-0">
             <article className="min-w-0">
-            <Link href={{pathname: "/blog/[slug]", params: {slug: post.slug}}} className="group block w-full min-w-0 rounded-[12px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
+            <Link href={{pathname: "/blog/[slug]", params: {slug: blogSlug(post, language)}}} className="group block w-full min-w-0 rounded-[12px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
               <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-[12px] bg-muted px-6 text-center" aria-hidden="true">
                 {post.cover ? <Image src={post.cover} alt="" fill sizes="(min-width: 1280px) 411px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover" /> : <span className="text-sm text-muted-foreground">{t("coverPending")}</span>}
               </div>
