@@ -1,7 +1,8 @@
 import { CaseIcon, CodeCircleIcon, LightbulbIcon, SelectionIcon, WindowFrameIcon } from "@solar-icons/react/linear";
 import { getLocale, getTranslations } from "next-intl/server";
 
-import { localExperience } from "@/config/experience";
+import { experienceTag } from "@/lib/experience-content";
+import { experienceLogos, localExperience } from "@/config/experience";
 import type { Experience } from "@/vendor/chanhdai/features/portfolio/types/experiences";
 
 const icons = { business: CaseIcon, code: CodeCircleIcon, idea: LightbulbIcon, design: SelectionIcon, web: WindowFrameIcon };
@@ -40,14 +41,14 @@ export async function getExperience(): Promise<Experience[]> {
           positions[]{"id": _key, title, employmentType, description, skills, start, end, icon}
         }`,
         {},
-        { next: { revalidate: 60 } },
+        { next: { revalidate: 60, tags: [experienceTag] } },
       );
       return companies.map(({ positions, companyLogo, companyLogoDark, ...company }) => {
-        const local = fallback.find(({ id }) => `experience-${id}` === company.id);
+        const logos = experienceLogos(company.id.replace(/^experience-/, ""), companyLogo, companyLogoDark);
         return {
           ...company,
-          companyLogo: companyLogo ?? local?.companyLogo,
-          companyLogoDark: companyLogoDark ?? (companyLogo ? undefined : ((local && "companyLogoDark" in local) ? local.companyLogoDark : undefined)),
+          companyLogo: logos.light,
+          companyLogoDark: logos.dark,
           positions: positions.map(({ id, start, end, title, employmentType, description, skills, icon }) => ({
             id, title: title[language], employmentType: employmentType[language],
             description: description[language], skills: skills?.[language],

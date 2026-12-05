@@ -2,6 +2,7 @@
 
 import { useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { ChevronDownIcon, PencilIcon, SearchIcon } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -21,16 +22,19 @@ type Entry = {
   id: string;
   title?: Partial<Record<"en" | "id", string>>;
   order?: number;
+  searchText?: string;
+  logo?: { light?: string; dark?: string };
   publishedRevision: string | null;
   draftRevision: string | null;
 };
 
-export function AdminOrderedTable({ entries, addAction, canWrite, singular, plural, description, columnLabel, basePath, bulkAction }: {
+export function AdminOrderedTable({ entries, addAction, canWrite, singular, plural, heading, description, columnLabel, basePath, bulkAction }: {
   entries: Entry[];
   addAction: ReactNode;
   canWrite: boolean;
   singular: string;
   plural: string;
+  heading?: string;
   description: string;
   columnLabel: string;
   basePath: string;
@@ -44,7 +48,7 @@ export function AdminOrderedTable({ entries, addAction, canWrite, singular, plur
   const [notice, setNotice] = useState<{ key: number; title: string; error?: string }>();
   const [pending, startTransition] = useTransition();
   const query = search.trim().toLowerCase();
-  const filtered = entries.filter(({ title }) => [title?.en, title?.id].join(" ").toLowerCase().includes(query));
+  const filtered = entries.filter(({ title, searchText }) => [title?.en, title?.id, searchText].join(" ").toLowerCase().includes(query));
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
   const page = Math.min(pageIndex, pageCount - 1);
   const visible = filtered.slice(page * pageSize, (page + 1) * pageSize);
@@ -81,7 +85,7 @@ export function AdminOrderedTable({ entries, addAction, canWrite, singular, plur
 
   return (
     <>
-      <AdminHeading title={plural[0].toUpperCase() + plural.slice(1)} description={description} action={
+      <AdminHeading title={heading ?? (plural[0].toUpperCase() + plural.slice(1))} description={description} action={
         <div className="flex items-center gap-2 lg:gap-3">
           <InputGroup className="min-w-0 flex-1 lg:w-64">
             <InputGroupAddon><SearchIcon aria-hidden /></InputGroupAddon>
@@ -125,7 +129,7 @@ export function AdminOrderedTable({ entries, addAction, canWrite, singular, plur
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {visible.map(({ id, title, order, publishedRevision, draftRevision }) => {
+                {visible.map(({ id, title, order, publishedRevision, draftRevision, logo }) => {
                   const name = title?.en || title?.id || `Untitled ${singular}`;
                   return (
                     <TableRow key={id} data-state={selected.includes(id) ? "selected" : undefined}>
@@ -133,7 +137,19 @@ export function AdminOrderedTable({ entries, addAction, canWrite, singular, plur
                         <Checkbox aria-label={`Select ${name}`} checked={selected.includes(id)} disabled={pending}
                           onCheckedChange={(checked) => setSelection((current) => checked ? [...current, id] : current.filter((item) => item !== id))} />
                       </TableCell>
-                      <TableHead scope="row">{name}</TableHead>
+                      <TableHead scope="row">
+                        {logo ? (
+                          <div className="flex items-center gap-3">
+                            <div aria-hidden className="grid size-6 shrink-0 place-items-center">
+                              {logo.light ? <Image src={logo.light} alt="" width={24} height={24}
+                                className={`size-6 object-contain ${logo.dark ? "dark:hidden" : ""}`} />
+                                : <span className="text-xs text-muted-foreground">{name[0]?.toUpperCase()}</span>}
+                              {logo.dark && <Image src={logo.dark} alt="" width={24} height={24} className="hidden size-6 object-contain dark:block" />}
+                            </div>
+                            <span>{name}</span>
+                          </div>
+                        ) : name}
+                      </TableHead>
                       <TableCell>{order ?? 100}</TableCell>
                       <TableCell><AdminDocumentStatus published={Boolean(publishedRevision)} draft={Boolean(draftRevision)} /></TableCell>
                       <TableCell>

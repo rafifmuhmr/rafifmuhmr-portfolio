@@ -1,13 +1,24 @@
 import { contact } from "./contact";
 import { location } from "./location";
 
+const logos: Record<string, { light: string; dark?: string }> = {
+  micholabs: { light: "/micholabs-logo-light.svg", dark: "/micholabs-logo-dark.svg" },
+  "official-pavo": { light: "/officialpavo-logo.png" },
+  mudapedia: { light: "/mudapedia-logo.png" },
+};
+
+export function experienceLogos(id: string, light?: string | null, dark?: string | null) {
+  const fallback = Object.hasOwn(logos, id) ? logos[id] : undefined;
+  return { light: light ?? fallback?.light ?? dark ?? undefined, dark: dark ?? (light ? undefined : fallback?.dark) };
+}
+
 export function localExperience(t: (key: string) => string, skills: (key: string) => string[]) {
   return [
     {
       id: "micholabs",
       companyName: contact.company,
-      companyLogo: "/micholabs-logo-light.svg",
-      companyLogoDark: "/micholabs-logo-dark.svg",
+      companyLogo: logos.micholabs.light,
+      companyLogoDark: logos.micholabs.dark,
       companyWebsite: contact.companyUrl,
       location: location.address,
       isCurrentEmployer: true,
@@ -36,7 +47,7 @@ export function localExperience(t: (key: string) => string, skills: (key: string
       id: "official-pavo",
       companyName: "Official Pavo",
       companyWebsite: "https://pavocoin.xyz/",
-      companyLogo: "/officialpavo-logo.png",
+      companyLogo: logos["official-pavo"].light,
       location: location.address,
       positions: [
         {
@@ -71,7 +82,7 @@ export function localExperience(t: (key: string) => string, skills: (key: string
     {
       id: "mudapedia",
       companyName: "Mudapedia Digital Indonesia",
-      companyLogo: "/mudapedia-logo.png",
+      companyLogo: logos.mudapedia.light,
       companyWebsite: "https://mudapediadigitalindonesia.com/",
       location: location.address,
       positions: [

@@ -4,12 +4,12 @@ import rehypeRaw from "rehype-raw"
 import remarkGfm from "remark-gfm"
 
 
-export function Markdown(props: React.ComponentProps<typeof MarkdownAsync>) {
+export function Markdown({ allowRawHtml = true, ...props }: React.ComponentProps<typeof MarkdownAsync> & { allowRawHtml?: boolean }) {
   return (
     <MarkdownAsync
       remarkPlugins={[remarkGfm]}
       rehypePlugins={[
-        rehypeRaw,
+        ...(allowRawHtml ? [rehypeRaw] : []),
         [rehypeExternalLinks, { target: "_blank", rel: "nofollow noopener" }],
       ]}
       {...props}
