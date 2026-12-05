@@ -45,7 +45,7 @@ export function IssuerTable({ issuers, addAction }: { issuers: IssuerSummary[]; 
                 <TableRow>
                   <TableHead scope="col">Issuer</TableHead>
                   <TableHead scope="col">Entries</TableHead>
-                  <TableHead scope="col" className="w-px whitespace-nowrap">Actions</TableHead>
+                  <TableHead scope="col" className="w-[16%] whitespace-nowrap">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
