@@ -35,7 +35,7 @@ export const adminGroups: AdminGroup[] = [
     description: "Blog articles, saved links, reading list, and tools.",
     items: [
       { type: "blogArticle", label: "Blog articles", href: "/desk/blog" },
-      { type: "bookmark", label: "Bookmarks" },
+      { type: "bookmark", label: "Bookmarks", href: "/desk/bookmarks" },
       { type: "book", label: "Bookshelf" },
       { type: "stack", label: "Tech stack", studioId: "portfolio-stack" },
     ],

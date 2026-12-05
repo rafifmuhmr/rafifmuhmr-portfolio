@@ -9,6 +9,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Pagination, PaginationContent, PaginationEllipsis, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -23,12 +24,13 @@ type Entry = {
   title?: Partial<Record<"en" | "id", string>>;
   order?: number;
   searchText?: string;
+  category?: string;
   logo?: { light?: string; dark?: string };
   publishedRevision: string | null;
   draftRevision: string | null;
 };
 
-export function AdminOrderedTable({ entries, addAction, canWrite, singular, plural, heading, description, columnLabel, basePath, bulkAction, navigation }: {
+export function AdminOrderedTable({ entries, addAction, canWrite, singular, plural, heading, description, columnLabel, basePath, bulkAction, navigation, showCategory = false }: {
   entries: Entry[];
   addAction: ReactNode;
   canWrite: boolean;
@@ -39,6 +41,7 @@ export function AdminOrderedTable({ entries, addAction, canWrite, singular, plur
   columnLabel: string;
   basePath: string;
   navigation?: ReactNode;
+  showCategory?: boolean;
   bulkAction: (intent: Intent, ids: string[]) => Promise<{ changed: number; failed: number; incomplete: number; error?: string }>;
 }) {
   const router = useRouter();
@@ -53,6 +56,8 @@ export function AdminOrderedTable({ entries, addAction, canWrite, singular, plur
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
   const page = Math.min(pageIndex, pageCount - 1);
   const visible = filtered.slice(page * pageSize, (page + 1) * pageSize);
+  const pageNumbers = [...new Set([0, page - 1, page, page + 1, pageCount - 1])]
+    .filter((index) => index >= 0 && index < pageCount).sort((a, b) => a - b);
   const selected = visible.filter(({ id }) => selection.includes(id)).map(({ id }) => id);
 
   function changePage(index: number) {
@@ -116,7 +121,15 @@ export function AdminOrderedTable({ entries, addAction, canWrite, singular, plur
         </div>
         <Card className="min-w-0">
           <CardContent>
-            <Table className="min-w-[30rem]">
+            <Table className={showCategory ? "min-w-[44rem] table-fixed" : "min-w-[30rem]"}>
+              {showCategory && <colgroup>
+                <col className="w-10" />
+                <col />
+                <col className="w-[17%]" />
+                <col className="w-[19%]" />
+                <col className="w-[16%]" />
+                <col className="w-[14%]" />
+              </colgroup>}
               <TableHeader>
                 <TableRow>
                   <TableHead scope="col" className="w-10">
@@ -125,13 +138,14 @@ export function AdminOrderedTable({ entries, addAction, canWrite, singular, plur
                       onCheckedChange={(checked) => setSelection(checked ? visible.map(({ id }) => id) : [])} />
                   </TableHead>
                   <TableHead scope="col">{columnLabel}</TableHead>
-                  <TableHead scope="col">Display order</TableHead>
+                  {showCategory && <TableHead scope="col">Category</TableHead>}
+                  <TableHead scope="col">{showCategory ? "Order in category" : "Display order"}</TableHead>
                   <TableHead scope="col">Status</TableHead>
                   <TableHead scope="col">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {visible.map(({ id, title, order, publishedRevision, draftRevision, logo }) => {
+                {visible.map(({ id, title, category, order, publishedRevision, draftRevision, logo }) => {
                   const name = title?.en || title?.id || `Untitled ${singular}`;
                   return (
                     <TableRow key={id} data-state={selected.includes(id) ? "selected" : undefined}>
@@ -139,7 +153,7 @@ export function AdminOrderedTable({ entries, addAction, canWrite, singular, plur
                         <Checkbox aria-label={`Select ${name}`} checked={selected.includes(id)} disabled={pending}
                           onCheckedChange={(checked) => setSelection((current) => checked ? [...current, id] : current.filter((item) => item !== id))} />
                       </TableCell>
-                      <TableHead scope="row">
+                      <TableHead scope="row" className={showCategory ? "whitespace-normal wrap-anywhere" : undefined}>
                         {logo ? (
                           <div className="flex items-center gap-3">
                             <div aria-hidden className="grid size-6 shrink-0 place-items-center">
@@ -152,6 +166,7 @@ export function AdminOrderedTable({ entries, addAction, canWrite, singular, plur
                           </div>
                         ) : name}
                       </TableHead>
+                      {showCategory && <TableCell className="whitespace-normal wrap-anywhere">{category || "Uncategorized"}</TableCell>}
                       <TableCell>{order ?? 100}</TableCell>
                       <TableCell><AdminDocumentStatus published={Boolean(publishedRevision)} draft={Boolean(draftRevision)} /></TableCell>
                       <TableCell>
@@ -161,7 +176,7 @@ export function AdminOrderedTable({ entries, addAction, canWrite, singular, plur
                     </TableRow>
                   );
                 })}
-                {!visible.length && <TableRow><TableCell colSpan={5} className="h-24 text-center text-muted-foreground">No {plural} found.</TableCell></TableRow>}
+                {!visible.length && <TableRow><TableCell colSpan={showCategory ? 6 : 5} className="h-24 text-center text-muted-foreground">No {plural} found.</TableCell></TableRow>}
               </TableBody>
             </Table>
           </CardContent>
@@ -170,10 +185,25 @@ export function AdminOrderedTable({ entries, addAction, canWrite, singular, plur
           <p className="text-sm text-muted-foreground" aria-live="polite">
             {filtered.length} {filtered.length === 1 ? "item" : "items"} · Page {page + 1}
           </p>
-          {pageCount > 1 && <div className="flex gap-2">
-            <Button size="sm" variant="outline" disabled={page === 0 || pending} onClick={() => changePage(page - 1)}>Previous</Button>
-            <Button size="sm" variant="outline" disabled={page + 1 === pageCount || pending} onClick={() => changePage(page + 1)}>Next</Button>
-          </div>}
+          {pageCount > 1 && <Pagination className="m-0 w-auto">
+            <PaginationContent>
+              <PaginationItem>
+                <PaginationPrevious asButton disabled={page === 0 || pending} onClick={() => changePage(page - 1)} />
+              </PaginationItem>
+              {pageNumbers.flatMap((index, position) => {
+                const item = <PaginationItem key={index}>
+                  <PaginationLink asButton isActive={page === index} disabled={pending} aria-label={`Page ${index + 1}`}
+                    onClick={() => { if (index !== page) changePage(index); }}>{index + 1}</PaginationLink>
+                </PaginationItem>;
+                return index - (pageNumbers[position - 1] ?? index) > 1
+                  ? [<PaginationItem key={`gap-${index}`}><PaginationEllipsis /></PaginationItem>, item]
+                  : [item];
+              })}
+              <PaginationItem>
+                <PaginationNext asButton disabled={page + 1 === pageCount || pending} onClick={() => changePage(page + 1)} />
+              </PaginationItem>
+            </PaginationContent>
+          </Pagination>}
         </div>
         <Dialog open={confirmDelete} onOpenChange={setConfirmDelete}>
           <DialogContent>
