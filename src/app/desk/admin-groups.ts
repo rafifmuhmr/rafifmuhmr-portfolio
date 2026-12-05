@@ -23,7 +23,7 @@ export const adminGroups: AdminGroup[] = [
     description: "Profile details, design approach, and career history.",
     editor: { href: "/desk/about", label: "Profile & biography" },
     items: [
-      { type: "designApproach", label: "Design approach", studioId: "design-approach" },
+      { type: "designApproach", label: "Design approach", href: "/desk/design-approach" },
       { type: "experience", label: "Work experience" },
       { type: "education", label: "Education" },
       { type: "recognition", label: "Recognition" },
