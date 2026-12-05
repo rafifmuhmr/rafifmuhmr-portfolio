@@ -94,7 +94,7 @@ export function EducationItem({ item }: { item: Education }) {
         <CollapsibleContent className="h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-200 ease-out data-ending-style:h-0 data-starting-style:h-0 motion-reduce:transition-none">
           {item.description && (
             <div className="typeset typeset-description pt-3 pb-1 pl-9">
-              <Markdown>{item.description}</Markdown>
+              <Markdown allowRawHtml={false}>{item.description}</Markdown>
             </div>
           )}
         </CollapsibleContent>

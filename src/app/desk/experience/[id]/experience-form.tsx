@@ -1,10 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { startTransition, useActionState, useState, type FormEvent, type ReactNode } from "react";
 import { PlusIcon, XIcon } from "lucide-react";
-import { AttachmentChip } from "@/components/attachment-chip";
-import { DropZone } from "@/components/drop-zone";
 import { SortableList } from "@/components/sortable-list";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,49 +11,21 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AdminRichTextEditor } from "../../admin-rich-text-editor";
-import { parseExperienceDescription } from "../experience-description";
+import { parseCompactMarkdown } from "@/lib/compact-markdown";
 import { experienceIcons } from "@/config/experience-icons";
+import { AdminLogoField, type LogoSelection } from "../../admin-logo-field";
+import { logoByteLimit } from "../../admin-logo-options";
 import { AdminItemList } from "../../admin-item-list";
 import { AdminNotice } from "../../admin-notice";
-import { useImageAttachment } from "../../use-image-attachment";
-import { experienceLocales, logoByteLimit, logoFields, logoTypes, positionCopy, type ExperienceEntry, type LogoKey, type Position } from "../experience-fields";
+import { experienceLocales, logoFields, positionCopy, type ExperienceEntry, type LogoKey, type Position } from "../experience-fields";
 
-import { ExperienceMonthPicker } from "./experience-month-picker";
+import { AdminMonthPicker } from "../../admin-month-picker";
 
 type Result = { error: string };
-type LogoSelection = { file?: File; removed?: boolean };
 const iconOptions = [{ value: "", label: "Default" }, ...experienceIcons.map(({ value, title }) => ({ value, label: title }))];
 
 function Field({ id, label, children }: { id: string; label: string; children: ReactNode }) {
   return <div className="grid min-w-0 gap-2"><Label htmlFor={id}>{label}</Label>{children}</div>;
-}
-
-function LogoField({ name, label, url, selection, disabled, onChange }: {
-  name: LogoKey;
-  label: string;
-  url?: string;
-  selection: LogoSelection;
-  disabled: boolean;
-  onChange: (selection: LogoSelection) => void;
-}) {
-  const attachment = useImageAttachment(selection.file);
-
-  return (
-    <section className="grid min-w-0 gap-2" aria-labelledby={`${name}-label`}>
-      <h3 id={`${name}-label`} className="text-sm font-medium">{label}</h3>
-      {url && !selection.removed && !selection.file && (
-        <div className="flex items-center gap-3">
-          <Image src={url} alt="" width={40} height={40} className="size-10 rounded-md bg-muted object-contain" />
-          <Button type="button" variant="outline" size="sm" onClick={() => onChange({ removed: true })}>Remove uploaded logo</Button>
-        </div>
-      )}
-      {selection.removed && !selection.file && <Button type="button" variant="outline" size="sm" className="justify-self-start"
-        onClick={() => onChange({})}>Keep current logo</Button>}
-      <DropZone role="group" aria-label={label} accept={logoTypes.join(",")} maxSize={logoByteLimit} maxFiles={1} multiple={false}
-        disabled={disabled} onFilesChange={([file]) => onChange({ ...selection, file })}
-        renderFile={({ file }, { onRemove }) => <AttachmentChip name={file.name} size={file.size} type={file.type} {...attachment} onRemove={onRemove} />} />
-    </section>
-  );
 }
 
 function PositionFields({ position, index, disabled, remove }: {
@@ -74,10 +43,10 @@ function PositionFields({ position, index, disabled, remove }: {
       </div>
       <div className="grid items-start gap-3 sm:grid-cols-3">
         <Field id={`${field}.start`} label="Start date">
-          <ExperienceMonthPicker id={`${field}.start`} label="Start date" initialValue={position.start} disabled={disabled} />
+          <AdminMonthPicker id={`${field}.start`} label="Start date" initialValue={position.start} disabled={disabled} />
         </Field>
         <Field id={`${field}.end`} label="End date">
-          <ExperienceMonthPicker id={`${field}.end`} label="End date" initialValue={position.end} disabled={disabled}
+          <AdminMonthPicker id={`${field}.end`} label="End date" initialValue={position.end} disabled={disabled}
             clearable describedBy={`${field}-end-hint`} />
           <p id={`${field}-end-hint`} className="text-xs text-muted-foreground">Leave empty for an ongoing role.</p>
         </Field>
@@ -103,7 +72,7 @@ function PositionFields({ position, index, disabled, remove }: {
                 const props = { id, name: id, defaultValue: position[key]?.[locale] ?? "" };
                 if (key === "description") {
                   return <AdminRichTextEditor key={key} id={id} label={label} disabled={disabled}
-                    text={props.defaultValue} initialContent={parseExperienceDescription(props.defaultValue)} />;
+                    text={props.defaultValue} initialContent={parseCompactMarkdown(props.defaultValue)} />;
                 }
                 return <Field id={id} label={label} key={key}><Input {...props} /></Field>;
               })}
@@ -165,7 +134,7 @@ export function ExperienceForm({ experience, canWrite, action }: {
             </div>
             <div className="grid items-start gap-4 sm:grid-cols-2">
               {logoFields.map(({ key, label }) => (
-                <LogoField key={key} name={key} label={label} url={key === "logo" ? experience.logoUrl : experience.logoDarkUrl}
+                <AdminLogoField key={key} name={key} label={label} url={key === "logo" ? experience.logoUrl : experience.logoDarkUrl}
                   disabled={disabled} selection={logos[key]} onChange={(selection) => setLogos((current) => ({ ...current, [key]: selection }))} />
               ))}
             </div>
