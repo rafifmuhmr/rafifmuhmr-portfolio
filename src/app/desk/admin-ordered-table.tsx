@@ -28,7 +28,7 @@ type Entry = {
   draftRevision: string | null;
 };
 
-export function AdminOrderedTable({ entries, addAction, canWrite, singular, plural, heading, description, columnLabel, basePath, bulkAction }: {
+export function AdminOrderedTable({ entries, addAction, canWrite, singular, plural, heading, description, columnLabel, basePath, bulkAction, navigation }: {
   entries: Entry[];
   addAction: ReactNode;
   canWrite: boolean;
@@ -38,6 +38,7 @@ export function AdminOrderedTable({ entries, addAction, canWrite, singular, plur
   description: string;
   columnLabel: string;
   basePath: string;
+  navigation?: ReactNode;
   bulkAction: (intent: Intent, ids: string[]) => Promise<{ changed: number; failed: number; incomplete: number; error?: string }>;
 }) {
   const router = useRouter();
@@ -95,6 +96,7 @@ export function AdminOrderedTable({ entries, addAction, canWrite, singular, plur
           {addAction}
         </div>
       } />
+      {navigation}
       <div className="grid min-w-0 gap-4">
         {notice && <AdminNotice key={notice.key} successTitle={notice.title} errorTitle="Could not complete the action." error={notice.error} />}
         <div className="flex flex-wrap items-center justify-between gap-3">

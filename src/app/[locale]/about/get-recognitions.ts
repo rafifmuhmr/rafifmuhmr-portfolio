@@ -1,4 +1,6 @@
-import { localRecognitions, type RecognitionEntry } from "@/config/recognition";
+import { localRecognitions, recognitionLogo, type RecognitionEntry } from "@/config/recognition";
+
+import { recognitionTag } from "@/lib/recognition-content";
 
 export async function getRecognitions(): Promise<RecognitionEntry[]> {
   if (!process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || !process.env.NEXT_PUBLIC_SANITY_DATASET) {
@@ -12,14 +14,14 @@ export async function getRecognitions(): Promise<RecognitionEntry[]> {
         "id": _id, title, issuer, issued, category, tags, credentialUrl, "logo": logo.asset->url
       }`,
       {},
-      { next: { revalidate: 60 } },
+      { next: { revalidate: 60, tags: [recognitionTag] } },
     );
 
     return entries.map((entry) => ({
       ...entry,
       tags: entry.tags ?? [],
       credentialUrl: entry.credentialUrl ?? undefined,
-      logo: entry.logo ?? localRecognitions.find(({ issuer }) => issuer === entry.issuer)?.logo,
+      logo: entry.logo ?? recognitionLogo(entry.issuer),
     }));
   } catch (error) {
     console.error("Could not load published recognition from Sanity", error);
