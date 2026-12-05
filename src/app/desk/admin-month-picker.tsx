@@ -14,7 +14,7 @@ const monthNames = [
 ];
 const months = monthNames.map((label, index) => ({ value: String(index + 1).padStart(2, "0"), label }));
 
-export function ExperienceMonthPicker({ id, label, initialValue, disabled, clearable, describedBy }: {
+export function AdminMonthPicker({ id, label, initialValue, disabled, clearable, describedBy }: {
   id: string;
   label: string;
   initialValue?: string;

@@ -1,6 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
 
-import { localEducation } from "@/config/education";
+import { educationLogo, localEducation } from "@/config/education";
+import { educationTag } from "@/lib/education-content";
 import type { Education } from "@/vendor/chanhdai/features/portfolio/types/education";
 
 type Localized<T> = Partial<Record<"en" | "id", T>>;
@@ -31,14 +32,14 @@ export async function getEducation(): Promise<Education[]> {
         start, end, level, degree, fieldOfStudy, description, skills
       }`,
       {},
-      { next: { revalidate: 60 } },
+      { next: { revalidate: 60, tags: [educationTag] } },
     );
 
     return schools.map(({ id, school, website, logo, start, end, level, degree, fieldOfStudy, description, skills }) => ({
       id,
       school,
       website: website ?? undefined,
-      logo: logo ?? fallback.find((item) => `education-${item.id}` === id)?.logo,
+      logo: logo ?? educationLogo(id),
       period: { start, end },
       level: level?.[language] ?? level?.en,
       degree: degree?.[language] ?? degree?.en,

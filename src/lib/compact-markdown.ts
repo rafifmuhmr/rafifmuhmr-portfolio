@@ -4,7 +4,7 @@ import { projectNarrativeFromText, projectNarrativeText, readProjectNarrative } 
 
 const markdown = new MarkdownManager({ extensions: compactRichTextExtensions });
 
-export function parseExperienceDescription(value: string) {
+export function parseCompactMarkdown(value: string) {
   try {
     const parsed = readProjectNarrative(JSON.stringify(markdown.parse(value)));
     if (parsed && projectNarrativeText(parsed).trim()) return parsed;
@@ -14,7 +14,7 @@ export function parseExperienceDescription(value: string) {
   return projectNarrativeFromText(value);
 }
 
-export function serializeExperienceDescription(value: unknown) {
+export function serializeCompactMarkdown(value: unknown) {
   const parsed = readProjectNarrative(value);
   if (!parsed) return;
   return projectNarrativeText(parsed).trim() ? markdown.serialize(parsed).trim() : "";

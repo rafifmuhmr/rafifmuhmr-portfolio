@@ -3,8 +3,6 @@ import { experienceMonth } from "@/lib/experience-content";
 
 export const experienceLocales = ["en", "id"] as const;
 export const logoFields = [{ key: "logo", label: "Company logo" }, { key: "logoDark", label: "Dark mode logo" }] as const;
-export const logoTypes = ["image/jpeg", "image/png", "image/webp"];
-export const logoByteLimit = 4 * 1024 * 1024;
 export const positionCopy = [
   { key: "title", label: "Role title" },
   { key: "employmentType", label: "Employment type" },

@@ -4,10 +4,11 @@ import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { experienceTag } from "@/lib/experience-content";
 import { bulkAdminDocuments } from "../admin-bulk-documents";
+import { logoByteLimit, logoTypes } from "../admin-logo-options";
 import { requireAdmin } from "../auth";
-import { serializeExperienceDescription } from "./experience-description";
+import { serializeCompactMarkdown } from "@/lib/compact-markdown";
 import { getExperienceVersions, experienceClient, experienceWriteToken, validExperienceId } from "./experience-data";
-import { experienceLocales, experienceValidationError, logoByteLimit, logoFields, logoTypes, type LogoKey } from "./experience-fields";
+import { experienceLocales, experienceValidationError, logoFields, type LogoKey } from "./experience-fields";
 
 type Revision = { draft: string | null; published: string | null };
 type Result = { error: string };
@@ -28,7 +29,7 @@ export async function saveExperience(target: { id: string; revision: Revision } 
   for (const [index, key] of keys.entries()) {
     const description: Partial<Record<(typeof experienceLocales)[number], string>> = {};
     for (const locale of experienceLocales) {
-      const value = serializeExperienceDescription(data.get(`narrative.position.${key}.description.${locale}`));
+      const value = serializeCompactMarkdown(data.get(`narrative.position.${key}.description.${locale}`));
       if (value === undefined) return { error: `Check the description for position ${index + 1} (${locale.toUpperCase()}).` };
       description[locale] = value;
     }
