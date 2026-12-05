@@ -1,3 +1,4 @@
+import { AlignedMarkdownCopy } from "@/components/rich-text-copy";
 import { differenceInMonths, parse } from "date-fns"
 import { AltArrowDownIcon, AltArrowUpIcon, CaseIcon, InfiniteIcon } from "@solar-icons/react/linear"
 
@@ -85,7 +86,7 @@ export function ExperiencePositionItem({
       <CollapsibleContent className="h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-200 ease-out data-ending-style:h-0 data-starting-style:h-0 motion-reduce:transition-none">
         {position.description && (
           <div className="typeset typeset-description pt-3 pb-1 pl-9">
-            <Markdown allowRawHtml={false}>{position.description}</Markdown>
+            <AlignedMarkdownCopy markdown={position.description} fallback={<Markdown allowRawHtml={false}>{position.description}</Markdown>} />
           </div>
         )}
       </CollapsibleContent>
