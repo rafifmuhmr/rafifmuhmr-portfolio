@@ -24,7 +24,7 @@ export const adminGroups: AdminGroup[] = [
     editor: { href: "/desk/about", label: "Profile & biography" },
     items: [
       { type: "designApproach", label: "Design approach", href: "/desk/design-approach" },
-      { type: "experience", label: "Work experience" },
+      { type: "experience", label: "Work experience", href: "/desk/experience" },
       { type: "education", label: "Education" },
       { type: "recognition", label: "Recognition" },
     ],

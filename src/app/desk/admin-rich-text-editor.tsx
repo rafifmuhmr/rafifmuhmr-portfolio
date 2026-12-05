@@ -2,22 +2,11 @@
 
 import { Suspense, useState } from "react";
 import { useEditor } from "@tiptap/react";
-import { StarterKit } from "@tiptap/starter-kit";
+import { compactRichTextExtensions } from "@/lib/compact-rich-text";
 import type { JSONContent } from "@tiptap/core";
 import { RichTextEditor } from "@/components/editor/rich-text-editor";
 import { matchedProjectNarrative, projectNarrativeFromText } from "@/lib/project-narrative";
 import "@/components/editor/style.css";
-
-const extensions = [StarterKit.configure({
-  blockquote: false,
-  code: false,
-  codeBlock: false,
-  heading: false,
-  horizontalRule: false,
-  strike: false,
-  underline: false,
-  link: { openOnClick: false },
-})];
 
 function NarrativeCanvas({ id, content, disabled, onChange }: {
   id: string;
@@ -26,7 +15,7 @@ function NarrativeCanvas({ id, content, disabled, onChange }: {
   onChange: (document: JSONContent) => void;
 }) {
   const editor = useEditor({
-    extensions,
+    extensions: compactRichTextExtensions,
     content,
     editable: !disabled,
     immediatelyRender: false,
@@ -59,14 +48,15 @@ function NarrativeCanvas({ id, content, disabled, onChange }: {
   );
 }
 
-export function AdminRichTextEditor({ id, label, text, document, disabled }: {
+export function AdminRichTextEditor({ id, label, text, document, initialContent, disabled }: {
   id: string;
   label: string;
   text: string;
   document?: string;
+  initialContent?: JSONContent;
   disabled: boolean;
 }) {
-  const [initial] = useState(() => matchedProjectNarrative(document, text) ?? projectNarrativeFromText(text));
+  const [initial] = useState(() => initialContent ?? matchedProjectNarrative(document, text) ?? projectNarrativeFromText(text));
   const [value, setValue] = useState(() => JSON.stringify(initial));
 
   return (

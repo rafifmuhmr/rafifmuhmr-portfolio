@@ -1,4 +1,5 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
+import { experienceMonth } from "../../lib/experience-content";
 import { experienceIcons } from "../../config/experience-icons";
 
 function localized(name: string, type: "string" | "text" | "array") {
@@ -15,7 +16,6 @@ function localized(name: string, type: "string" | "text" | "array") {
   });
 }
 
-const month = /^(0[1-9]|1[0-2])\.[0-9]{4}$/;
 
 export const experience = defineType({
   name: "experience",
@@ -39,8 +39,8 @@ export const experience = defineType({
         fields: [
           localized("title", "string"),
           localized("employmentType", "string"),
-          defineField({ name: "start", type: "string", description: "MM.YYYY", validation: (rule) => rule.required().regex(month) }),
-          defineField({ name: "end", type: "string", description: "MM.YYYY. Leave empty for ongoing roles.", validation: (rule) => rule.regex(month) }),
+          defineField({ name: "start", type: "string", description: "MM.YYYY", validation: (rule) => rule.required().regex(experienceMonth) }),
+          defineField({ name: "end", type: "string", description: "MM.YYYY. Leave empty for ongoing roles.", validation: (rule) => rule.regex(experienceMonth) }),
           localized("description", "text"),
           localized("skills", "array"),
           defineField({ name: "icon", type: "string", options: { list: experienceIcons } }),
