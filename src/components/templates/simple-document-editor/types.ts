@@ -7,6 +7,7 @@ export interface DocumentCollaborator {
 
 export interface SimpleDocumentEditorProps {
   className?: string;
+  compact?: boolean;
   collaborators?: DocumentCollaborator[];
   initialContent?: Content;
   initialTitle?: string;

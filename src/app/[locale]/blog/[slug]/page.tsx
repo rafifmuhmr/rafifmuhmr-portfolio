@@ -2,7 +2,7 @@ import type {Metadata} from "next";
 import Image from "next/image";
 import {hasLocale} from "next-intl";
 import {getTranslations, setRequestLocale} from "next-intl/server";
-import {notFound} from "next/navigation";
+import {notFound, permanentRedirect} from "next/navigation";
 import {getReadingMinutes} from "@/config/blog";
 import {isPreview, site} from "@/config/site";
 import {routing} from "@/i18n/routing";
@@ -12,19 +12,21 @@ import {BlogBreadcrumb} from "@/components/blog/blog-breadcrumb";
 import {TableOfContents} from "@/components/blog/table-of-contents";
 import {DetailNavigation} from "@/components/navigation/detail-navigation";
 import {getBlogPosts} from "@/lib/get-blog-posts";
-import {blogMarkdown, blogUrl} from "@/lib/blog-markdown";
+import {FullBiographyPreview} from "@/components/full-biography-preview";
+import {readBlogRichContent} from "@/lib/blog-rich-content";
+import {blogMarkdown, blogSlug, blogUrl, resolveBlogPost} from "@/lib/blog-markdown";
 
 type Props = {params: Promise<{locale: string; slug: string}>};
 
 export async function generateStaticParams() {
-  return (await getBlogPosts()).map((post) => ({slug: post.slug}));
+  return [...new Set((await getBlogPosts()).flatMap((post) => [post.slug, blogSlug(post, "id")]))].map((slug) => ({slug}));
 }
 
 export async function generateMetadata({params}: Props): Promise<Metadata> {
   const {locale, slug} = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   const blogPosts = await getBlogPosts();
-  const post = blogPosts.find((item) => item.slug === slug);
+  const post = resolveBlogPost(blogPosts, locale, slug);
   if (!post) notFound();
   const url = blogUrl(post, locale);
   return {
@@ -40,14 +42,15 @@ export default async function BlogPostPage({params}: Props) {
   const {locale, slug} = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   const blogPosts = await getBlogPosts();
-  const post = blogPosts.find((item) => item.slug === slug);
+  const post = resolveBlogPost(blogPosts, locale, slug);
   if (!post) notFound();
+  if (slug !== blogSlug(post, locale)) permanentRedirect(`/${locale}/blog/${blogSlug(post, locale)}`);
   setRequestLocale(locale);
   const t = await getTranslations("BlogDetail");
   const index = blogPosts.indexOf(post);
   const previous = blogPosts[index - 1];
   const next = blogPosts[index + 1];
-  const adjacent = (item: typeof previous) => item ? {slug: item.slug, title: item.title[locale]} : null;
+  const adjacent = (item: typeof previous) => item ? {slug: blogSlug(item, locale), title: item.title[locale]} : null;
   const date = new Intl.DateTimeFormat(locale === "id" ? "id-ID" : "en-GB", {
     day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
   }).format(new Date(`${post.date}T00:00:00Z`));
@@ -69,7 +72,7 @@ export default async function BlogPostPage({params}: Props) {
     <div className="mx-auto w-full max-w-7xl flex flex-col section-gap">
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:gap-4">
         <BlogBreadcrumb title={post.title[locale]} label={t("breadcrumb")} />
-        <ProjectPageActions kind="article" title={post.title[locale]} url={blogUrl(post, locale)} markdownUrl={`/${locale}/blog/${post.slug}/markdown`} markdown={blogMarkdown(post, locale)} previous={adjacent(previous)} next={adjacent(next)} />
+        <ProjectPageActions kind="article" title={post.title[locale]} url={blogUrl(post, locale)} markdownUrl={`/${locale}/blog/${blogSlug(post, locale)}/markdown`} markdown={blogMarkdown(post, locale)} previous={adjacent(previous)} next={adjacent(next)} />
       </div>
       <article className="grid min-w-0 grid-cols-1 items-start section-gap lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-x-12 xl:gap-x-16">
         <header className="min-w-0 space-y-6 lg:col-start-1 lg:row-start-1">
@@ -94,13 +97,15 @@ export default async function BlogPostPage({params}: Props) {
           <div className="relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-[12px] bg-muted px-6 text-center">
             {post.cover ? <Image src={post.cover} alt={post.coverAlt[locale]} fill sizes="(min-width: 1280px) 960px, (min-width: 1024px) 70vw, 100vw" className="object-cover" /> : <span className="text-sm text-muted-foreground">{t("coverPending")}</span>}
           </div>
-          {post.cover && <figcaption className="text-xs leading-5 text-muted-foreground">{t("photoBy")} <a href={post.coverCredit.url} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:text-foreground hover:underline">{post.coverCredit.name} / Unsplash</a></figcaption>}
+          {post.cover && post.coverCredit && <figcaption className="text-xs leading-5 text-muted-foreground">{t("photoBy")} <a href={post.coverCredit.url} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:text-foreground hover:underline">{post.coverCredit.name}</a></figcaption>}
         </figure>
         <div className="min-w-0 flex flex-col section-gap">
-          {post.sections.map((section) => <section key={section.id} aria-labelledby={section.id} className="space-y-4">
+          {post.sections.map((section) => {
+            const richContent = readBlogRichContent(section.richContent?.[locale], section.paragraphs[locale]);
+            return <section key={section.id} aria-labelledby={section.id} className="space-y-4">
             <h2 id={section.id} tabIndex={-1} className="scroll-mt-56 outline-none text-xl font-semibold tracking-tight sm:text-2xl">{section.title[locale]}</h2>
-            {section.paragraphs[locale].map((paragraph) => <p key={paragraph} className="text-base leading-8 text-muted-foreground">{paragraph}</p>)}
-          </section>)}
+            {richContent ? <FullBiographyPreview document={richContent} /> : section.paragraphs[locale].map((paragraph) => <p key={paragraph} className="text-base leading-8 text-muted-foreground">{paragraph}</p>)}
+          </section>})}
           {post.references.length > 0 && <section aria-labelledby="references" className="space-y-4">
             <h2 id="references" tabIndex={-1} className="scroll-mt-56 text-xl font-semibold tracking-tight outline-none sm:text-2xl">{t("references")}</h2>
             <ul className="space-y-3 text-sm leading-6 text-muted-foreground">

@@ -52,6 +52,7 @@ import "@/components/extensions/table/style.css";
 
 const SimpleDocumentEditorInner = ({
   className,
+  compact = false,
   collaborators = SAMPLE_COLLABORATORS,
   initialContent = SAMPLE_CONTENT,
   initialTitle = "Onboarding redesign",
@@ -112,10 +113,11 @@ const SimpleDocumentEditorInner = ({
     <div
       className={cn(
         "relative overflow-hidden bg-background text-foreground flex max-h-[41rem] flex-col rounded-xl border shadow-sm",
+        compact && "bg-card shadow-none",
         className
       )}
     >
-      <header className="flex h-12 shrink-0 items-center gap-2 border-b px-3">
+      {!compact && <header className="flex h-12 shrink-0 items-center gap-2 border-b px-3">
         <FileText className="text-muted-foreground size-4 shrink-0" />
         <nav
           aria-label="Breadcrumb"
@@ -146,19 +148,22 @@ const SimpleDocumentEditorInner = ({
           )}
           <MoreMenu editor={editor} title={title} />
         </div>
-      </header>
+      </header>}
 
       <RichTextEditor
         editor={editor}
-        variant="subtle"
+        variant={compact ? "compact" : "subtle"}
         className={cn(
           "min-h-0 flex-1 overflow-y-auto rounded-none! border-0! shadow-none!",
           CANVAS,
-          SCROLLBAR
+          SCROLLBAR,
+          compact && "bg-transparent p-1"
         )}
       >
-        <Toolbar editor={editor} state={state} />
-        <article className="bg-background px-4 py-5 sm:mx-3 sm:mt-4 sm:mb-6 sm:rounded-lg sm:border sm:p-6 sm:shadow-xs">
+        <Toolbar editor={editor} state={state} compact={compact} />
+        <article className={compact
+          ? "rounded-lg border border-(--rte-hairline) bg-background"
+          : "bg-background px-4 py-5 sm:mx-3 sm:mt-4 sm:mb-6 sm:rounded-lg sm:border sm:p-6 sm:shadow-xs"}>
           {!fixedTitle && (
             <input
               aria-label="Document title"
@@ -171,22 +176,29 @@ const SimpleDocumentEditorInner = ({
               value={title}
             />
           )}
-          <RichTextEditor.Content className="[&_.ProseMirror]:min-h-64! [&_.ProseMirror]:p-0! [&_mark]:rounded-sm [&_mark]:px-0.5 [&_mark]:text-inherit [&_mark:not([style])]:bg-yellow-400/40" />
+          <RichTextEditor.Content className={cn(
+            "[&_mark]:rounded-sm [&_mark]:px-0.5 [&_mark]:text-inherit [&_mark:not([style])]:bg-yellow-400/40",
+            compact ? "[&_.ProseMirror]:min-h-40!" : "[&_.ProseMirror]:min-h-64! [&_.ProseMirror]:p-0!",
+          )} />
         </article>
       </RichTextEditor>
       <TableHoverOverlay editor={editor} />
 
-      <footer className="text-muted-foreground relative flex h-9 shrink-0 items-center gap-3 border-t px-3 text-xs tabular-nums">
-        <div
+      <footer className={cn(
+        "text-muted-foreground relative flex min-h-9 shrink-0 flex-wrap items-center gap-x-3 gap-y-1 py-1 text-xs tabular-nums",
+        compact ? "bg-card px-2" : "border-t px-3",
+      )}>
+        {!compact && <div
           aria-hidden
           className="from-background via-background/80 pointer-events-none absolute inset-x-0 bottom-full h-6 bg-linear-to-t to-transparent blur-xs sm:hidden"
-        />
+        />}
         <span>{words.toLocaleString()} words</span>
         <span>{(state?.characters ?? 0).toLocaleString()} characters</span>
-        <span className="hidden sm:inline">
+        <span>
           {Math.max(1, Math.ceil(words / 200))} min read
         </span>
-        <div className="ml-auto">
+        <div className="ml-auto flex items-center gap-2">
+          {compact && <MoreMenu editor={editor} title={title} />}
           <ShortcutsPopover />
         </div>
       </footer>

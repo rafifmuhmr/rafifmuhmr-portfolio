@@ -25,7 +25,13 @@ function useLanguageChange() {
     startTransition(() => {
       const dynamic = pathname === "/work/[slug]" || pathname === "/work/[slug]/markdown" || pathname === "/blog/[slug]" || pathname === "/blog/[slug]/markdown";
       if (dynamic && typeof params.slug === "string") {
-        router.replace(getPathname({locale: value, href: {pathname, params: {slug: params.slug}, query}}) + hash, {scroll: false});
+        const alternate = pathname === "/blog/[slug]"
+          ? document.querySelector<HTMLLinkElement>(`link[rel="alternate"][hreflang="${value}"]`)
+          : null;
+        const localizedSlug = alternate
+          ? new URL(alternate.href).pathname.match(/^\/(?:en|id)\/blog\/([a-z0-9-]+)\/?$/)?.[1]
+          : undefined;
+        router.replace(getPathname({locale: value, href: {pathname, params: {slug: localizedSlug ?? params.slug}, query}}) + hash, {scroll: false});
       } else if (!dynamic) {
         router.replace(getPathname({locale: value, href: {pathname, query}}) + hash, {scroll: false});
       }

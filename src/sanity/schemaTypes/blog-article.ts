@@ -33,6 +33,8 @@ export const blogArticle = defineType({
       options: { source: "title.en" },
       validation: (rule) => rule.required(),
     }),
+    defineField({ name: "slugId", title: "Indonesian slug", type: "slug", options: { source: "title.id" } }),
+    defineField({ name: "previousSlugs", type: "array", of: [defineArrayMember({ type: "string" })], hidden: true }),
     defineField({ name: "date", title: "Publication date", type: "date", validation: (rule) => rule.required() }),
     localizedText("category", "Category"),
     localizedText("description", "Description", "text"),
@@ -46,7 +48,6 @@ export const blogArticle = defineType({
         webUrl("url", "Source URL"),
         webUrl("license", "License URL"),
       ],
-      validation: (rule) => rule.required(),
     }),
     defineField({
       name: "sections",
@@ -72,6 +73,15 @@ export const blogArticle = defineType({
                 defineField({ name: "id", title: "Bahasa Indonesia", type: "array", of: [defineArrayMember({ type: "text" })], validation: (rule) => rule.required().min(1) }),
               ],
               validation: (rule) => rule.required(),
+            }),
+            defineField({
+              name: "richContent",
+              type: "object",
+              hidden: true,
+              fields: [
+                defineField({ name: "en", type: "text" }),
+                defineField({ name: "id", type: "text" }),
+              ],
             }),
           ],
           preview: { select: { title: "title.en", subtitle: "id" } },

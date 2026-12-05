@@ -1,5 +1,7 @@
 "use client";
 
+import { slugFromTitle } from "@/lib/content-slug";
+
 import Image from "next/image";
 import { startTransition, useActionState, useState, type FormEvent, type ReactNode } from "react";
 import { PlusIcon, XIcon } from "lucide-react";
@@ -61,6 +63,10 @@ export function ProjectForm({ project, canSave, action }: {
   canSave: boolean;
   action: (previous: SaveResult, data: FormData) => Promise<SaveResult>;
 }) {
+  const [title, setTitle] = useState(project.title ?? "");
+  const [customSlug, setCustomSlug] = useState(project.slug ?? "");
+  const [autoSlug, setAutoSlug] = useState(!project.slug);
+  const slug = autoSlug ? slugFromTitle(title, 96) : customSlug;
   const [cover, setCover] = useState<File>();
   const [removeCover, setRemoveCover] = useState(false);
   const coverAttachment = useImageAttachment(cover);
@@ -92,10 +98,14 @@ export function ProjectForm({ project, canSave, action }: {
       <fieldset disabled={disabled} className="grid min-w-0 gap-6">
         <div className="grid gap-4 sm:grid-cols-2">
           <ProjectField id="title" label="Title">
-            <Input id="title" name="title" defaultValue={project.title ?? ""} required maxLength={120} />
+            <Input id="title" name="title" value={title} onChange={(event) => setTitle(event.target.value)} required maxLength={120} />
           </ProjectField>
           <ProjectField id="slug" label="Slug">
-            <Input id="slug" name="slug" defaultValue={project.slug ?? ""} maxLength={96} placeholder="Generate from title if empty" />
+            <Input id="slug" name="slug" value={slug} maxLength={96} placeholder="Generated from the title"
+              onChange={(event) => {
+                setAutoSlug(false);
+                setCustomSlug(event.target.value);
+              }} />
           </ProjectField>
           <ProjectSelect name="category" label="Category" value={project.category} disabled={disabled}
             options={projectCategories.map((value) => ({ value, label: value }))} />

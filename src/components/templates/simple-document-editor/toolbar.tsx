@@ -417,19 +417,21 @@ const ListControls = ({
 export const Toolbar = ({
   editor,
   state,
+  compact = false,
 }: {
   editor: Editor | null;
   state: EditorSnapshot | null;
+  compact?: boolean;
 }) => (
-  <div className={cn("sticky top-0 z-10 sm:px-3 sm:pt-3 sm:pb-1", CANVAS)}>
+  <div className={cn("sticky top-0 z-10", compact ? "bg-card" : cn("sm:px-3 sm:pt-3 sm:pb-1", CANVAS))}>
     <div
-      className="w-full border-b bg-background sm:rounded-xl sm:border sm:shadow-sm"
+      className={compact ? "w-full" : "w-full border-b bg-background sm:rounded-xl sm:border sm:shadow-sm"}
     >
       <RichTextEditor.Toolbar className="flex-wrap! justify-start! overflow-visible! border-0! bg-transparent! px-1! py-1! [mask-image:none]! [&>*]:max-w-full [&_.rte-controls-group>button:not([data-state=on]):not([aria-pressed=true])]:text-foreground!">
-        <RichTextEditor.ControlsGroup>
+        {!compact && <RichTextEditor.ControlsGroup>
           <RichTextEditor.Undo />
           <RichTextEditor.Redo />
-        </RichTextEditor.ControlsGroup>
+        </RichTextEditor.ControlsGroup>}
         <RichTextEditor.ControlsGroup>
           <TextStyleMenu editor={editor} value={state?.heading ?? "0"} />
           <FontMenu editor={editor} value={state?.font ?? ""} />
@@ -456,11 +458,15 @@ export const Toolbar = ({
         <RichTextEditor.ControlsGroup>
           <InsertMenu editor={editor} />
         </RichTextEditor.ControlsGroup>
+        {compact && <RichTextEditor.ControlsGroup className="ml-auto">
+          <RichTextEditor.Undo />
+          <RichTextEditor.Redo />
+        </RichTextEditor.ControlsGroup>}
       </RichTextEditor.Toolbar>
     </div>
-    <div
+    {!compact && <div
       aria-hidden
       className="from-background via-background/80 pointer-events-none absolute inset-x-0 top-full h-6 bg-linear-to-b to-transparent blur-xs sm:hidden"
-    />
+    />}
   </div>
 );
