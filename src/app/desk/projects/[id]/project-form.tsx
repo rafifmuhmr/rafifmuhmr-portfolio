@@ -33,16 +33,17 @@ function ProjectField({ id, label, children }: { id: string; label: string; chil
   return <div className="grid min-w-0 gap-2"><Label htmlFor={id}>{label}</Label>{children}</div>;
 }
 
-function ProjectSelect({ name, label, value, options, disabled }: {
+function ProjectSelect({ name, label, value, options, disabled, onChange }: {
   name: string;
   label: string;
   value?: string | null;
   options: readonly { value: string; label: string }[];
+  onChange?: (value: string) => void;
   disabled: boolean;
 }) {
   return (
     <ProjectField id={name} label={label}>
-      <Select name={name} defaultValue={value || ""} items={options} disabled={disabled}>
+      <Select name={name} defaultValue={value || ""} items={options} disabled={disabled} onValueChange={(next) => onChange?.(next ?? "")}>
         <SelectTrigger id={name} className="w-full"><SelectValue placeholder={`Select ${label.toLowerCase()}`} /></SelectTrigger>
         <SelectContent>
           <SelectItem value="">None</SelectItem>
@@ -63,6 +64,10 @@ export function ProjectForm({ project, canSave, action }: {
   canSave: boolean;
   action: (previous: SaveResult, data: FormData) => Promise<SaveResult>;
 }) {
+  const [language, setLanguage] = useState<(typeof projectLocales)[number]>("en");
+  const [platform, setPlatform] = useState(project.platform ?? "");
+  const [tool, setTool] = useState(project.tool ?? "");
+  const [previewCopy, setPreviewCopy] = useState<Record<string, string>>({});
   const [title, setTitle] = useState(project.title ?? "");
   const [customSlug, setCustomSlug] = useState(project.slug ?? "");
   const [autoSlug, setAutoSlug] = useState(!project.slug);
@@ -91,6 +96,16 @@ export function ProjectForm({ project, canSave, action }: {
     startTransition(() => submit(data));
   }
   const coverUrl = previewUrl ?? (removeCover ? null : project.coverUrl);
+  const copy = (field: "subtitle" | "description" | "scope" | "role" | "timeline") =>
+    previewCopy[`${field}.${language}`] ?? project[field]?.[language] ?? "";
+  const details = [
+    [language === "id" ? "Periode" : "Timeline", copy("timeline")],
+    [language === "id" ? "Lingkup" : "Scope", copy("scope")],
+    [language === "id" ? "Peran" : "Role", copy("role")],
+    ["Platform", platform],
+    [language === "id" ? "Alat desain" : "Tools", tool],
+  ].filter(([, value]) => value.trim());
+
 
   return (
     <form onSubmit={handleSubmit} className="grid max-w-6xl items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
@@ -109,14 +124,14 @@ export function ProjectForm({ project, canSave, action }: {
           </ProjectField>
           <ProjectSelect name="category" label="Category" value={project.category} disabled={disabled}
             options={projectCategories.map((value) => ({ value, label: value }))} />
-          <ProjectSelect name="platform" label="Platform" value={project.platform} disabled={disabled}
+          <ProjectSelect name="platform" label="Platform" value={project.platform} disabled={disabled} onChange={setPlatform}
             options={projectPlatforms.map((value) => ({ value, label: value }))} />
           <ProjectSelect name="format" label="Format" value={project.format} disabled={disabled} options={projectFormats} />
           <ProjectField id="year" label="Year">
             <Input id="year" name="year" type="number" min={1900} step={1} defaultValue={project.year ?? ""} />
           </ProjectField>
           <ProjectField id="tool" label="Tool">
-            <Input id="tool" name="tool" defaultValue={project.tool ?? ""} />
+            <Input id="tool" name="tool" value={tool} onChange={(event) => setTool(event.target.value)} />
           </ProjectField>
           <ProjectField id="sourceUrl" label="External project URL">
             <Input id="sourceUrl" name="sourceUrl" type="url" defaultValue={project.sourceUrl ?? ""} />
@@ -163,7 +178,7 @@ export function ProjectForm({ project, canSave, action }: {
             renderFile={({ file }, { onRemove }) => <GalleryAttachment file={file} onRemove={onRemove} />} />
           <p className="text-sm text-muted-foreground">Up to 4 MB of new images per save, including the cover. New images appear at the end of the gallery.</p>
         </section>
-        <Tabs defaultValue="en" className="gap-4">
+        <Tabs value={language} onValueChange={setLanguage} className="gap-4">
           <TabsList aria-label="Project language">
             {projectLocales.map((locale) => (
               <TabsTrigger key={locale} value={locale} type="button" className="px-3">
@@ -183,6 +198,10 @@ export function ProjectForm({ project, canSave, action }: {
                   const props = {
                     id: fieldName, name: fieldName, maxLength: "maxLength" in field ? field.maxLength : undefined,
                     defaultValue: project[field.key]?.[locale] ?? "",
+                    onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+                      const value = event.target.value;
+                      setPreviewCopy((current) => ({ ...current, [fieldName]: value }));
+                    },
                   };
                   return (
                     <div key={fieldName} className="grid gap-2">
@@ -242,13 +261,29 @@ export function ProjectForm({ project, canSave, action }: {
         </div>
       </fieldset>
       <Card className="lg:sticky lg:top-6">
-        <CardHeader><CardTitle>Cover preview</CardTitle></CardHeader>
-        <CardContent className="grid justify-items-start gap-4">
+        <CardHeader className="flex flex-wrap items-center justify-between gap-2">
+          <CardTitle>Project preview</CardTitle>
+          <AdminDocumentStatus {...project} />
+        </CardHeader>
+        <CardContent lang={language} className="grid min-w-0 gap-4 wrap-break-word">
+          <div className="space-y-1">
+            <h2 className="text-2xl font-medium tracking-tight">{title || "Untitled project"}</h2>
+            {copy("subtitle") && <p className="text-base text-muted-foreground">{copy("subtitle")}</p>}
+          </div>
+          {copy("description") && <p className="whitespace-pre-wrap text-sm leading-6 text-muted-foreground">{copy("description")}</p>}
+          {details.length > 0 && <dl className="grid grid-cols-2 gap-3 border-t pt-3 text-sm">
+            {details.map(([label, value]) => <div key={label} className="space-y-1">
+              <dt className="text-xs text-muted-foreground">{label}</dt><dd>{value}</dd>
+            </div>)}
+          </dl>}
           {coverUrl ? (
             <Image src={coverUrl} alt="" width={640} height={400} unoptimized={Boolean(previewUrl)}
               className="aspect-[8/5] w-full rounded-md object-cover" />
           ) : <p className="text-sm text-muted-foreground">No cover selected.</p>}
-          <AdminDocumentStatus {...project} />
+          {gallery.some((image) => image.url) && <div className="grid grid-cols-3 gap-2">
+            {gallery.map((image, index) => image.url && <Image key={image.id} src={image.url}
+              alt={`Gallery image ${index + 1}`} width={120} height={80} className="aspect-[3/2] w-full rounded-md object-cover" />)}
+          </div>}
         </CardContent>
       </Card>
     </form>

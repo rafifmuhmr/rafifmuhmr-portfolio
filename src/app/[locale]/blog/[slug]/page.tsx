@@ -7,7 +7,7 @@ import {getReadingMinutes} from "@/config/blog";
 import {isPreview, site} from "@/config/site";
 import {routing} from "@/i18n/routing";
 import {ProjectPageActions} from "@/components/home/project-page-actions";
-import {Separator} from "@/components/ui/separator";
+import {BlogArticleHeader} from "@/components/blog/blog-article-header";
 import {BlogBreadcrumb} from "@/components/blog/blog-breadcrumb";
 import {TableOfContents} from "@/components/blog/table-of-contents";
 import {DetailNavigation} from "@/components/navigation/detail-navigation";
@@ -51,10 +51,6 @@ export default async function BlogPostPage({params}: Props) {
   const previous = blogPosts[index - 1];
   const next = blogPosts[index + 1];
   const adjacent = (item: typeof previous) => item ? {slug: blogSlug(item, locale), title: item.title[locale]} : null;
-  const date = new Intl.DateTimeFormat(locale === "id" ? "id-ID" : "en-GB", {
-    day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
-  }).format(new Date(`${post.date}T00:00:00Z`));
-
   const contents = [...post.sections.map((section) => ({id: section.id, title: section.title[locale]})), ...(post.references.length ? [{id: "references", title: t("references")}] : [])];
   const author = <div className="flex items-center gap-3">
     <Image src="/images/rafifmuhmr-pp.png" alt="" width={40} height={40} className="size-8 shrink-0 rounded-lg object-cover sm:size-10" />
@@ -76,16 +72,8 @@ export default async function BlogPostPage({params}: Props) {
       </div>
       <article className="grid min-w-0 grid-cols-1 items-start section-gap lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-x-12 xl:gap-x-16">
         <header className="min-w-0 space-y-6 lg:col-start-1 lg:row-start-1">
-          <span className="inline-flex h-6 items-center rounded-md border border-border bg-muted/50 px-2 text-xs font-medium text-muted-foreground">{post.category[locale]}</span>
-          <div className="space-y-4">
-            <h1 className="text-3xl font-medium leading-tight tracking-tight wrap-break-word sm:text-4xl lg:text-5xl">{post.title[locale]}</h1>
-            <p className="text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">{post.description[locale]}</p>
-          </div>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted-foreground">
-            <time dateTime={post.date}>{date}</time>
-            <Separator orientation="vertical" className="h-4 self-center!" />
-            <span>{t("readTime", {minutes: getReadingMinutes(post, locale)})}</span>
-          </div>
+          <BlogArticleHeader category={post.category[locale]} title={post.title[locale]} description={post.description[locale]}
+            date={post.date} locale={locale} readTime={t("readTime", {minutes: getReadingMinutes(post, locale)})} />
           <div className="lg:hidden">{author}</div>
         </header>
         <details className="min-w-0 lg:hidden">

@@ -18,7 +18,9 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { slugFromTitle } from "@/lib/content-slug";
-import { blogEditorContent } from "@/lib/blog-rich-content";
+import { BlogArticleHeader } from "@/components/blog/blog-article-header";
+import { getReadingMinutes } from "@/config/blog";
+import { blogEditorContent, blogParagraphs } from "@/lib/blog-rich-content";
 import type { BlogArticle } from "../data";
 
 const languages = ["en", "id"] as const;
@@ -89,6 +91,22 @@ export function ArticleForm({ article, canSave, action }: {
   const setValue = (key: string, value: string) => setValues((current) => ({ ...current, [key]: value }));
 
   const previewCover = attachment.previewUrl || article.coverUrl;
+  const readingMinutes = getReadingMinutes({
+    title: { en: values["title.en"] ?? "", id: values["title.id"] ?? "" },
+    description: { en: values["description.en"] ?? "", id: values["description.id"] ?? "" },
+    sections: sections.map((item) => {
+      const content = documents[`section.${item.key}.content.${language}`];
+      return {
+        id: item.id,
+        title: { ...item.title, [language]: values[`section.${item.key}.title.${language}`] ?? "" },
+        paragraphs: {
+          ...item.paragraphs,
+          [language]: content ? blogParagraphs(JSON.parse(content)) : item.paragraphs?.[language] ?? [],
+        },
+      };
+    }),
+  }, language);
+
 
   function addSection() {
     const key = crypto.randomUUID();
@@ -257,6 +275,10 @@ export function ArticleForm({ article, canSave, action }: {
           <AdminDocumentStatus published={article.published} draft={article.draft} />
         </CardHeader>
         <CardContent lang={language} className="grid min-w-0 gap-4 wrap-break-word">
+          <BlogArticleHeader preview locale={language} date={values.date}
+            category={values[`category.${language}`]} title={values[`title.${language}`] || "Untitled article"}
+            description={values[`description.${language}`]}
+            readTime={language === "id" ? `${readingMinutes} menit baca` : `${readingMinutes} min read`} />
           {previewCover ? (
             <div className="relative aspect-video overflow-hidden rounded-md bg-muted">
               <Image src={previewCover} alt={values[`coverAlt.${language}`] ?? ""} unoptimized={Boolean(attachment.previewUrl)} fill
@@ -267,13 +289,6 @@ export function ArticleForm({ article, canSave, action }: {
               No cover yet
             </div>
           )}
-          <div className="grid gap-2">
-            <p className="text-xs text-muted-foreground">
-              {[values[`category.${language}`], values.date].filter(Boolean).join(" · ")}
-            </p>
-            <p className="text-xl font-semibold leading-tight">{values[`title.${language}`] || "Untitled article"}</p>
-            {values[`description.${language}`] && <p className="text-sm text-muted-foreground">{values[`description.${language}`]}</p>}
-          </div>
           {previewDocument && <div className="space-y-2 border-t pt-4">
             <p className="font-semibold">{values[`section.${section?.key}.title.${language}`] || "Untitled section"}</p>
             <FullBiographyPreview document={previewDocument} />
