@@ -1,3 +1,4 @@
+import { recognitionCategories, recognitionIssueDate } from "../../lib/recognition-content";
 import { defineArrayMember, defineField, defineType } from "sanity";
 
 export const recognition = defineType({
@@ -12,11 +13,7 @@ export const recognition = defineType({
       type: "string",
       initialValue: "certificate",
       options: {
-        list: [
-          { title: "Certificate", value: "certificate" },
-          { title: "Award", value: "award" },
-          { title: "Trademark", value: "trademark" },
-        ],
+        list: recognitionCategories.map(({ label, value }) => ({ title: label, value })),
       },
       validation: (rule) => rule.required(),
     }),
@@ -25,7 +22,7 @@ export const recognition = defineType({
       title: "Issue month",
       description: "Use MM.YYYY, for example 12.2025.",
       type: "string",
-      validation: (rule) => rule.regex(/^(0[1-9]|1[0-2])\.[0-9]{4}$/),
+      validation: (rule) => rule.regex(recognitionIssueDate),
     }),
     defineField({ name: "credentialUrl", type: "url", validation: (rule) => rule.uri({ scheme: ["https", "http"] }) }),
     defineField({ name: "logo", title: "Issuer logo", type: "image" }),

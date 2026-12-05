@@ -111,3 +111,7 @@ export const localRecognitions: RecognitionEntry[] = [
     credentialUrl: "https://drive.google.com/file/d/1KMmgOVRateZ0ma4ab37J7REireJC2OvZ/view?usp=sharing",
   },
 ];
+
+export function recognitionLogo(issuer?: string) {
+  return localRecognitions.find((entry) => entry.issuer === issuer)?.logo;
+}

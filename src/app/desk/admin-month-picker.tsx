@@ -14,19 +14,21 @@ const monthNames = [
 ];
 const months = monthNames.map((label, index) => ({ value: String(index + 1).padStart(2, "0"), label }));
 
-export function AdminMonthPicker({ id, label, initialValue, disabled, clearable, describedBy }: {
+export function AdminMonthPicker({ id, label, initialValue, disabled, clearable, describedBy, displayValue }: {
   id: string;
   label: string;
   initialValue?: string;
   disabled: boolean;
   clearable?: boolean;
   describedBy?: string;
+  displayValue?: (value: string) => string;
 }) {
   const [value, setValue] = useState(initialValue ?? "");
   const [open, setOpen] = useState(false);
   const [month, setMonth] = useState<string | null>(null);
   const [year, setYear] = useState<string | null>(null);
-  const [savedMonth, savedYear] = experienceMonth.test(value) ? value.split(".") : [];
+  const displayed = displayValue?.(value) ?? value;
+  const [savedMonth, savedYear] = experienceMonth.test(displayed) ? displayed.split(".") : [];
   const currentYear = new Date().getFullYear();
   const latestYear = Math.max(currentYear + 10, Number(savedYear ?? currentYear));
   const oldestYear = Math.min(currentYear - 100, Number(savedYear ?? currentYear));
