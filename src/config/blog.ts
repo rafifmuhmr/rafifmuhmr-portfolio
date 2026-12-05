@@ -416,7 +416,7 @@ export const blogPosts: BlogPost[] = [
   }
 ];
 
-export function getReadingMinutes(post: BlogPost, locale: BlogLocale): number {
+export function getReadingMinutes(post: Pick<BlogPost, "title" | "description" | "sections">, locale: BlogLocale): number {
   const text = [post.title[locale], post.description[locale], ...post.sections.flatMap((section) => [section.title[locale], ...section.paragraphs[locale]])].join(" ");
   return Math.max(1, Math.ceil(text.trim().split(/\s+/u).length / 200));
 }
