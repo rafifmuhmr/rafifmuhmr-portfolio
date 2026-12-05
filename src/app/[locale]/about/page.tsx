@@ -1,3 +1,4 @@
+import { RichTextCopy } from "@/components/rich-text-copy";
 import { websitePageMetadata } from "@/lib/website-page-metadata";
 import type { Metadata } from "next";
 import { ProfilePhoto } from "@/components/profile-photo";
@@ -100,9 +101,8 @@ export default async function AboutPage({ params }: Props) {
                   <h3 className="text-balance text-2xl font-semibold tracking-tight sm:text-3xl lg:leading-10 lg:text-4xl lg:motion-safe:snap-start">
                     {item.title}
                   </h3>
-                  <p className="text-sm leading-7 text-muted-foreground sm:text-base sm:leading-8">
-                    {item.description}
-                  </p>
+                  <RichTextCopy document={item.descriptionRich} text={item.description}
+                    className="text-sm leading-7 text-muted-foreground sm:text-base sm:leading-8" />
                 </div>
               </li>
             ))}

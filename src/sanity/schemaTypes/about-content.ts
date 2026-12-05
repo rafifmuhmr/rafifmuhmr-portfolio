@@ -120,7 +120,16 @@ export const designApproach = defineType({
       of: [defineArrayMember({
         type: "object",
         name: "approachStep",
-        fields: [localized("title"), localized("description", "text")],
+        fields: [
+          localized("title"),
+          localized("description", "text"),
+          defineField({
+            name: "descriptionRich",
+            type: "object",
+            hidden: true,
+            fields: ["en", "id"].map((name) => defineField({ name, type: "text" })),
+          }),
+        ],
         preview: { select: { title: "title.en" } },
       })],
     }),

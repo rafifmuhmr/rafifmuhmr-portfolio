@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { cache } from "react";
 
 import { biographyToEditor, readBiographyDocument, type Biography, type FullBiography } from "@/lib/about-biography";
+import { designApproachId, designApproachTag, type ApproachCopy } from "@/lib/design-approach";
 import { site } from "@/config/site";
 import { getRoleOrder, type AboutRole, type RoleOrder } from "@/lib/about-roles";
 
@@ -13,7 +14,7 @@ type PublishedAbout = {
   approach: {
     heading: Localized;
     description: Localized;
-    steps: { id: string; title: Localized; description: Localized }[];
+    steps: { id: string; title: Localized; description: Localized; descriptionRich?: ApproachCopy }[];
   } | null;
 };
 
@@ -28,12 +29,12 @@ const getPublishedAbout = cache(async (): Promise<PublishedAbout | undefined> =>
           name, roles, roleOrder, uiux, frontend, graphic, heading,
           metadataDescription, workCta, fullBiography, biography, intro, journey, personal
         },
-        "approach": *[_id == "design-approach" && _type == "designApproach"][0]{
-          heading, description, steps[]{"id": _key, title, description}
+        "approach": *[_id == $approachId && _type == "designApproach"][0]{
+          heading, description, steps[]{"id": _key, title, description, descriptionRich}
         }
       }`,
-      {},
-      { next: { revalidate: 60 } },
+      { approachId: designApproachId },
+      { next: { revalidate: 60, tags: [designApproachTag] } },
     );
   } catch (error) {
     console.error("Could not load published About content from Sanity", error);
@@ -65,9 +66,11 @@ export async function getAboutContent(locale: Locale) {
     approachHeading: approach?.heading?.[locale] ?? t("designApproach.heading"),
     approachDescription: approach?.description?.[locale] ?? t("designApproach.description"),
     steps: approach?.steps?.length
-      ? approach.steps.map(({ id, title, description }) => ({ id, title: title[locale], description: description[locale] }))
+      ? approach.steps.map(({ id, title, description, descriptionRich }) => ({
+          id, title: title[locale], description: description[locale], descriptionRich: descriptionRich?.[locale],
+        }))
       : (["goals", "flow", "states", "handoff"] as const).map((id) => ({
-        id, title: t(`designApproach.items.${id}.title`), description: t(`designApproach.items.${id}.description`),
+        id, title: t(`designApproach.items.${id}.title`), description: t(`designApproach.items.${id}.description`), descriptionRich: undefined,
       })),
   };
 }
