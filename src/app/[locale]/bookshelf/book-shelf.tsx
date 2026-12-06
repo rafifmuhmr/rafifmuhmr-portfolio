@@ -1,24 +1,11 @@
 "use client";
 
-import { StarIcon as FilledStar } from "@solar-icons/react/bold";
-import { ArrowRightUpIcon, CloseIcon } from "@solar-icons/react/linear";
+import { CloseIcon } from "@solar-icons/react/linear";
 import Image from "next/image";
 
 import { Button } from "@/components/ui/button";
-import { Item, ItemActions, ItemContent } from "@/components/ui/item";
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-
-const categories = {
-  business: { en: "Business", id: "Bisnis" },
-  design: { en: "Design", id: "Desain" },
-  psychology: { en: "Psychology", id: "Psikologi" },
-  fiction: { en: "Fiction", id: "Fiksi" },
-  finance: { en: "Finance & Investing", id: "Keuangan & Investasi" },
-  creativity: { en: "Creativity", id: "Kreativitas" },
-  poetry: { en: "Poetry", id: "Puisi" },
-  history: { en: "History & Politics", id: "Sejarah & Politik" },
-  crypto: { en: "Crypto", id: "Kripto" },
-};
+import { BookDetailContent } from "./book-detail-content";
+import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 
 type Locale = "en" | "id";
 
@@ -27,7 +14,7 @@ type Book = {
   title: string;
   author: string;
   cover: string;
-  category: keyof typeof categories;
+  category: string;
   description: Record<Locale, string>;
   href?: string;
   rating?: number;
@@ -52,12 +39,6 @@ export function BookShelf({ books, locale }: { books: readonly Book[]; locale: L
 
 function BookDetails({ book, locale }: { book: Book; locale: Locale }) {
   const isIndonesian = locale === "id";
-  const rating = book.rating ?? book.gramediaRating ?? book.editorialRating;
-  const ratingLabel = book.rating !== undefined
-    ? (isIndonesian ? "Rating pribadi" : "Personal rating")
-    : book.gramediaRating !== undefined
-      ? (isIndonesian ? "Rating Gramedia" : "Gramedia rating")
-      : (isIndonesian ? "Rating editorial" : "Editorial rating");
 
   return (
     <DialogContent
@@ -80,60 +61,7 @@ function BookDetails({ book, locale }: { book: Book; locale: Locale }) {
           height={book.heightMm}
           className="mx-auto h-auto max-h-48 w-auto max-w-full rounded-[8px] object-contain shadow-lg sm:m-0 sm:max-h-none sm:w-full"
         />
-        <div className="flex min-w-0 flex-col gap-5 sm:pr-4 md:pr-0">
-          <DialogTitle className="text-2xl leading-tight font-semibold tracking-tight wrap-anywhere">{book.title}</DialogTitle>
-          <dl className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-5 gap-y-2 text-sm">
-            <dt className="text-neutral-700 dark:text-neutral-300">{isIndonesian ? "Penulis" : "Author"}</dt>
-            <dd>{book.author}</dd>
-            <dt className="text-neutral-700 dark:text-neutral-300">{isIndonesian ? "Kategori" : "Category"}</dt>
-            <dd>
-              <span className="inline-flex min-h-6 items-center rounded-md border border-border bg-muted px-2 text-xs text-foreground">
-                {categories[book.category][locale]}
-              </span>
-            </dd>
-            <dt className="text-neutral-700 dark:text-neutral-300">{ratingLabel}</dt>
-            <dd>
-              <span className="sr-only">{isIndonesian ? `${rating} dari 5` : `${rating} out of 5`}</span>
-              <span aria-hidden="true" className="flex flex-wrap items-center gap-x-2 gap-y-1 leading-none">
-                <span className="inline-flex gap-0.5">
-                  {Array.from({ length: 5 }, (_, index) => {
-                    const fill = Math.min(1, Math.max(0, rating - index)) * 100;
-
-                    return (
-                      <span key={index} className="relative inline-flex size-4">
-                        <FilledStar className="block size-4 text-muted-foreground/35" />
-                        <span className="absolute inset-y-0 left-0 overflow-hidden" style={{ width: `${fill}%` }}>
-                          <FilledStar className="block size-4 max-w-none text-yellow-400" />
-                        </span>
-                      </span>
-                    );
-                  })}
-                </span>
-                <span className="translate-y-px font-mono text-sm/none text-neutral-700 dark:text-neutral-300">{rating.toFixed(1)}</span>
-              </span>
-            </dd>
-          </dl>
-          <DialogDescription className="leading-6 text-neutral-700 dark:text-neutral-300">{book.description[locale]}</DialogDescription>
-          {book.href && (
-            <Item variant="muted" className="bg-muted dark:bg-muted/50">
-              <ItemContent className="text-neutral-700 dark:text-neutral-300">
-                {isIndonesian ? "Cari bukunya" : "Find a copy"}
-              </ItemContent>
-              <ItemActions>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  nativeButton={false}
-                  aria-label={isIndonesian ? `Lihat buku ${book.title}` : `View book: ${book.title}`}
-                  render={<a href={book.href} target="_blank" rel="noopener noreferrer" />}
-                >
-                  {isIndonesian ? "Lihat buku" : "View book"}
-                  <ArrowRightUpIcon aria-hidden="true" />
-                </Button>
-              </ItemActions>
-            </Item>
-          )}
-        </div>
+        <BookDetailContent book={book} locale={locale} inDialog />
       </div>
     </DialogContent>
   );

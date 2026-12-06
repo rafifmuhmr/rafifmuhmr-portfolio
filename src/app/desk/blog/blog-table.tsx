@@ -6,6 +6,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { AdminPagination } from "../admin-pagination";
 import { AdminHeading } from "../admin-heading";
 import { AdminNotice } from "../admin-notice";
 import { bulkBlogAction, createBlogDraft } from "./actions";
@@ -158,10 +159,7 @@ export function BlogTable({ articles, canWrite }: { articles: BlogSummary[]; can
           </Card>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-muted-foreground">{filtered.length} {filtered.length === 1 ? "item" : "items"} · Page {page + 1}</p>
-          {pageCount > 1 && <div className="flex gap-2">
-            <Button size="sm" variant="outline" disabled={page === 0 || pending} onClick={() => changePage(page - 1)}>Previous</Button>
-            <Button size="sm" variant="outline" disabled={page + 1 === pageCount || pending} onClick={() => changePage(page + 1)}>Next</Button>
-          </div>}
+          <AdminPagination page={page} pageCount={pageCount} pending={pending} changePage={changePage} />
         </div>
         <Dialog open={confirmDelete} onOpenChange={setConfirmDelete}>
           <DialogContent>

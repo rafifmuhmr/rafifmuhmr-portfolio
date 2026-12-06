@@ -9,7 +9,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Pagination, PaginationContent, PaginationEllipsis, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
+import { AdminPagination } from "./admin-pagination";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -30,7 +30,7 @@ type Entry = {
   draftRevision: string | null;
 };
 
-export function AdminOrderedTable({ entries, addAction, canWrite, singular, plural, heading, description, columnLabel, basePath, bulkAction, navigation, showCategory = false }: {
+export function AdminOrderedTable({ entries, addAction, canWrite, singular, plural, heading, description, columnLabel, basePath, bulkAction, navigation, showCategory = false, showSinglePage = false }: {
   entries: Entry[];
   addAction: ReactNode;
   canWrite: boolean;
@@ -42,6 +42,7 @@ export function AdminOrderedTable({ entries, addAction, canWrite, singular, plur
   basePath: string;
   navigation?: ReactNode;
   showCategory?: boolean;
+  showSinglePage?: boolean;
   bulkAction: (intent: Intent, ids: string[]) => Promise<{ changed: number; failed: number; incomplete: number; error?: string }>;
 }) {
   const router = useRouter();
@@ -56,8 +57,6 @@ export function AdminOrderedTable({ entries, addAction, canWrite, singular, plur
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
   const page = Math.min(pageIndex, pageCount - 1);
   const visible = filtered.slice(page * pageSize, (page + 1) * pageSize);
-  const pageNumbers = [...new Set([0, page - 1, page, page + 1, pageCount - 1])]
-    .filter((index) => index >= 0 && index < pageCount).sort((a, b) => a - b);
   const selected = visible.filter(({ id }) => selection.includes(id)).map(({ id }) => id);
 
   function changePage(index: number) {
@@ -185,25 +184,8 @@ export function AdminOrderedTable({ entries, addAction, canWrite, singular, plur
           <p className="text-sm text-muted-foreground" aria-live="polite">
             {filtered.length} {filtered.length === 1 ? "item" : "items"} · Page {page + 1}
           </p>
-          {pageCount > 1 && <Pagination className="m-0 w-auto">
-            <PaginationContent>
-              <PaginationItem>
-                <PaginationPrevious asButton disabled={page === 0 || pending} onClick={() => changePage(page - 1)} />
-              </PaginationItem>
-              {pageNumbers.flatMap((index, position) => {
-                const item = <PaginationItem key={index}>
-                  <PaginationLink asButton isActive={page === index} disabled={pending} aria-label={`Page ${index + 1}`}
-                    onClick={() => { if (index !== page) changePage(index); }}>{index + 1}</PaginationLink>
-                </PaginationItem>;
-                return index - (pageNumbers[position - 1] ?? index) > 1
-                  ? [<PaginationItem key={`gap-${index}`}><PaginationEllipsis /></PaginationItem>, item]
-                  : [item];
-              })}
-              <PaginationItem>
-                <PaginationNext asButton disabled={page + 1 === pageCount || pending} onClick={() => changePage(page + 1)} />
-              </PaginationItem>
-            </PaginationContent>
-          </Pagination>}
+          {(pageCount > 1 || showSinglePage) && <AdminPagination page={page} pageCount={pageCount}
+            pending={pending} changePage={changePage} />}
         </div>
         <Dialog open={confirmDelete} onOpenChange={setConfirmDelete}>
           <DialogContent>
