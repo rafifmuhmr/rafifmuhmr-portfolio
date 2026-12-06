@@ -44,6 +44,6 @@ export default async function BookmarksPage() {
   }));
 
   return <AdminShell><AdminOrderedTable entries={entries} addAction={add} canWrite={Boolean(bookmarkWriteToken())}
-    singular="bookmark" plural="bookmarks" heading="Bookmarks" columnLabel="Bookmark" showCategory basePath="/desk/bookmarks"
+    singular="bookmark" plural="bookmarks" heading="Bookmarks" columnLabel="Bookmark" showCategory showSinglePage basePath="/desk/bookmarks"
     description={description} bulkAction={bulkBookmarkAction} /></AdminShell>;
 }

@@ -36,7 +36,7 @@ export const adminGroups: AdminGroup[] = [
     items: [
       { type: "blogArticle", label: "Blog articles", href: "/desk/blog" },
       { type: "bookmark", label: "Bookmarks", href: "/desk/bookmarks" },
-      { type: "book", label: "Bookshelf" },
+      { type: "book", label: "Bookshelf", href: "/desk/bookshelf" },
       { type: "stack", label: "Tech stack", studioId: "portfolio-stack" },
     ],
   },
