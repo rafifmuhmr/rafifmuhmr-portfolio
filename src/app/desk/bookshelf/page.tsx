@@ -25,5 +25,5 @@ export default async function BookshelfPage() {
 
   return <AdminShell><AdminOrderedTable entries={entries} addAction={add} canWrite={Boolean(bookWriteToken())}
     singular="book" plural="books" heading="Bookshelf" columnLabel="Book" basePath="/desk/bookshelf"
-    showSinglePage description={description} bulkAction={bulkBookAction} /></AdminShell>;
+    fixedColumns showSinglePage description={description} bulkAction={bulkBookAction} /></AdminShell>;
 }

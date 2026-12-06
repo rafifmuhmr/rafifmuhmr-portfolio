@@ -30,7 +30,7 @@ type Entry = {
   draftRevision: string | null;
 };
 
-export function AdminOrderedTable({ entries, addAction, canWrite, singular, plural, heading, description, columnLabel, basePath, bulkAction, navigation, showCategory = false, showSinglePage = false }: {
+export function AdminOrderedTable({ entries, addAction, canWrite, singular, plural, heading, description, columnLabel, basePath, bulkAction, navigation, showCategory = false, showSinglePage = false, fixedColumns = false }: {
   entries: Entry[];
   addAction: ReactNode;
   canWrite: boolean;
@@ -43,8 +43,10 @@ export function AdminOrderedTable({ entries, addAction, canWrite, singular, plur
   navigation?: ReactNode;
   showCategory?: boolean;
   showSinglePage?: boolean;
+  fixedColumns?: boolean;
   bulkAction: (intent: Intent, ids: string[]) => Promise<{ changed: number; failed: number; incomplete: number; error?: string }>;
 }) {
+  const hasFixedColumns = showCategory || fixedColumns;
   const router = useRouter();
   const [search, setSearch] = useState("");
   const [pageIndex, setPageIndex] = useState(0);
@@ -120,14 +122,14 @@ export function AdminOrderedTable({ entries, addAction, canWrite, singular, plur
         </div>
         <Card className="min-w-0">
           <CardContent>
-            <Table className={showCategory ? "min-w-[44rem] table-fixed" : "min-w-[30rem]"}>
-              {showCategory && <colgroup>
+            <Table className={hasFixedColumns ? "min-w-[44rem] table-fixed" : "min-w-[30rem]"}>
+              {hasFixedColumns && <colgroup>
                 <col className="w-10" />
                 <col />
-                <col className="w-[17%]" />
-                <col className="w-[19%]" />
-                <col className="w-[16%]" />
-                <col className="w-[14%]" />
+                {showCategory && <col className="w-[17%]" />}
+                <col className={showCategory ? "w-[19%]" : "w-48"} />
+                <col className={showCategory ? "w-[16%]" : "w-48"} />
+                <col className={showCategory ? "w-[14%]" : "w-28"} />
               </colgroup>}
               <TableHeader>
                 <TableRow>
@@ -152,7 +154,7 @@ export function AdminOrderedTable({ entries, addAction, canWrite, singular, plur
                         <Checkbox aria-label={`Select ${name}`} checked={selected.includes(id)} disabled={pending}
                           onCheckedChange={(checked) => setSelection((current) => checked ? [...current, id] : current.filter((item) => item !== id))} />
                       </TableCell>
-                      <TableHead scope="row" className={showCategory ? "whitespace-normal wrap-anywhere" : undefined}>
+                      <TableHead scope="row" className={hasFixedColumns ? "whitespace-normal wrap-anywhere" : undefined}>
                         {logo ? (
                           <div className="flex items-center gap-3">
                             <div aria-hidden className="grid size-6 shrink-0 place-items-center">
