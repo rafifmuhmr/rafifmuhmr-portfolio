@@ -1,9 +1,5 @@
 import { stackGroups } from "@/config/stack";
-
-type StackGroup = {
-  key: (typeof stackGroups)[number]["key"];
-  items: { id: string; name: string; href: string; icon?: string }[];
-};
+import { stackCacheTag, stackDocumentId, type StackGroup } from "@/lib/stack";
 
 const fallback = stackGroups.map(({ key, items }) => ({
   key,
@@ -16,11 +12,11 @@ export async function getStack(): Promise<StackGroup[]> {
   try {
     const { client } = await import("@/sanity/lib/client");
     const groups = await client.withConfig({ useCdn: false, perspective: "published" }).fetch<StackGroup[] | null>(
-      `*[_id == "portfolio-stack" && _type == "stack"][0].groups[]{
+      `*[_id == $id && _type == "stack"][0].groups[]{
         key, items[]{"id": _key, name, href, icon}
       }`,
-      {},
-      { next: { revalidate: 60 } },
+      { id: stackDocumentId },
+      { next: { revalidate: 60, tags: [stackCacheTag] } },
     );
     return groups?.length ? groups : fallback;
   } catch (error) {
