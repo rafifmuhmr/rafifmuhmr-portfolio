@@ -28,7 +28,9 @@ export const experience = defineType({
     defineField({ name: "isCurrentEmployer", type: "boolean", initialValue: false }),
     defineField({ name: "order", type: "number", initialValue: 100, validation: (rule) => rule.required().integer().min(1) }),
     defineField({ name: "logo", type: "image" }),
+    defineField({ name: "hideDefaultLogo", title: "Hide default logo", type: "boolean" }),
     defineField({ name: "logoDark", title: "Dark mode logo", type: "image" }),
+    defineField({ name: "hideDefaultLogoDark", title: "Hide default dark mode logo", type: "boolean" }),
     defineField({
       name: "positions",
       type: "array",

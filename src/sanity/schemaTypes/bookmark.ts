@@ -46,6 +46,7 @@ export const bookmark = defineType({
       description: "Optional. An uploaded logo overrides the built-in logo for imported bookmarks.",
       options: { accept: "image/png,image/webp,image/jpeg" },
     }),
+    defineField({ name: "hideDefaultLogo", title: "Hide default logo", type: "boolean" }),
   ],
   preview: { select: { title: "title", subtitle: "category", media: "logo" } },
 });

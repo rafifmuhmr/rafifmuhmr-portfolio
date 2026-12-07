@@ -54,6 +54,7 @@ export async function saveProfile(revision: string, _previous: { error: string }
 
   const photo = formData.get("photo");
   const newPhoto = photo instanceof File && photo.size > 0 ? photo : null;
+  const removePhoto = formData.get("removePhoto") === "1" && !newPhoto;
   if (newPhoto && (newPhoto.size > photoMaxBytes || !["image/jpeg", "image/png", "image/webp"].includes(newPhoto.type))) {
     return { error: "Choose a JPG, PNG, or WebP photo up to 5 MB." };
   }
@@ -74,13 +75,15 @@ export async function saveProfile(revision: string, _previous: { error: string }
         contentType: newPhoto.type,
       });
       patch.set({ photo: { _type: "image", asset: { _type: "reference", _ref: asset._id } } });
+    } else if (removePhoto) {
+      patch.unset(["photo"]);
     }
     await patch.commit();
   } catch {
     return { error: "Could not update the profile in Sanity. Check write access or reload and try again." };
   }
 
-  if (newPhoto) {
+  if (newPhoto || removePhoto) {
     updateTag(profilePhotoTag);
     revalidatePath(websitePages.home.en);
     revalidatePath(websitePages.home.id);

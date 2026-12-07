@@ -1,6 +1,8 @@
 "use client";
 
 import { startTransition, useActionState, useState, type FormEvent } from "react";
+import { useTheme } from "next-themes";
+import type { bookmarkLogo } from "@/config/bookmarks";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -14,11 +16,14 @@ import { bookmarkCategories, bookmarkLocales, type BookmarkFields, type Bookmark
 
 type Result = { error: string };
 
-export function BookmarkForm({ bookmark, canWrite, action }: {
+export function BookmarkForm({ bookmark, fallbackLogo, canWrite, action }: {
   bookmark: BookmarkFields & Pick<BookmarkRecord, "logoUrl">;
+  fallbackLogo?: ReturnType<typeof bookmarkLogo>;
   canWrite: boolean;
   action: (previous: Result | null, data: FormData) => Promise<Result>;
 }) {
+  const { resolvedTheme } = useTheme();
+  const fallbackLogoUrl = resolvedTheme === "dark" ? fallbackLogo?.dark ?? fallbackLogo?.light : fallbackLogo?.light;
   const [logo, setLogo] = useState<LogoSelection>({});
   const [result, submit, pending] = useActionState(action, null);
   const disabled = !canWrite || pending;
@@ -66,7 +71,7 @@ export function BookmarkForm({ bookmark, canWrite, action }: {
                 <p id="bookmark-order-hint" className="text-xs text-muted-foreground">Lower numbers appear first in the category.</p>
               </div>
             </div>
-            <AdminLogoField name="bookmark-logo" label="Logo" url={bookmark.logoUrl}
+            <AdminLogoField name="bookmark-logo" label="Logo" url={bookmark.logoUrl} fallbackUrl={fallbackLogoUrl}
               selection={logo} disabled={disabled} onChange={setLogo} />
           </CardContent>
         </Card>

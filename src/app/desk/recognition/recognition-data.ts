@@ -28,7 +28,7 @@ function recognitionEntry(id: string, { draft, published }: Versions): Recogniti
 
 export async function readRecognitionEntries() {
   const docs = await recognitionClient().fetch<RecognitionDocument[]>(
-    '*[_type == "recognition" && !(_id in path("versions.**"))]{_id, _rev, title, issuer, category, tags, order, "logoUrl": logo.asset->url}',
+    '*[_type == "recognition" && !(_id in path("versions.**"))]{_id, _rev, title, issuer, category, tags, order, "logoUrl": coalesce(logo.asset->url, select(hideDefaultLogo == true => ""))}',
     {},
     { cache: "no-store" },
   );
@@ -47,7 +47,7 @@ export async function readRecognitionEntries() {
 
 export async function getRecognitionVersions(id: string, writer = recognitionClient()) {
   const docs = await writer.fetch<RecognitionDocument[]>(
-    '*[_type == "recognition" && _id in [$id, $draftId]]{..., "logoUrl": logo.asset->url}',
+    '*[_type == "recognition" && _id in [$id, $draftId]]{..., "logoUrl": coalesce(logo.asset->url, select(hideDefaultLogo == true => ""))}',
     { id, draftId: `drafts.${id}` },
     { cache: "no-store" },
   );

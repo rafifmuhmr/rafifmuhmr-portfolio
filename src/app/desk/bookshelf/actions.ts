@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { slugFromTitle } from "@/lib/content-slug";
 import { redirect } from "next/navigation";
 import { bulkAdminDocuments } from "../admin-bulk-documents";
-import { logoByteLimit, logoTypes } from "../admin-logo-options";
+import { logoByteLimit, rasterImageTypes } from "../admin-logo-options";
 import { requireAdmin } from "../auth";
 import { getBookVersions, bookClient, bookWriteToken, validBookId } from "./book-data";
 import { bookValidationError } from "./book-fields";
@@ -39,7 +39,8 @@ export async function saveBook(target: { id: string; revision: Revision } | null
   if (error) return { error };
 
   const logo = data.get("cover");
-  if (logo !== null && (!(logo instanceof File) || !logo.size || logo.size > logoByteLimit || !logoTypes.includes(logo.type))) {
+  const removeCover = data.get("removeCover") === "1" && !logo;
+  if (logo !== null && (!(logo instanceof File) || !logo.size || logo.size > logoByteLimit || !rasterImageTypes.includes(logo.type))) {
     return { error: "Choose a JPG, PNG, or WebP cover up to 4 MB." };
   }
   const id = target?.id ?? `book-${crypto.randomUUID()}`;
@@ -52,12 +53,13 @@ export async function saveBook(target: { id: string; revision: Revision } | null
         (published?._rev ?? null) !== target.revision.published)) {
       return { error: "This book changed since you opened it. Reload before saving." };
     }
-    if (intent === "publish" && !logo && !(draft ?? published)?.cover?.asset?._ref) return { error: "Add a cover before publishing." };
+    if (intent === "publish" && !logo && (removeCover || !(draft ?? published)?.cover?.asset?._ref)) return { error: "Add a cover before publishing." };
     if (slug && await writer.fetch<boolean>(
       'defined(*[_type == "book" && slug.current == $slug && !(_id in [$id, $draftId]) && !(_id in path("versions.**"))][0]._id)',
       { slug, id, draftId }, { cache: "no-store" },
     )) return { error: "Another book already uses this slug." };
     const fields: Record<string, unknown> = { ...changes };
+    if (removeCover) fields.cover = undefined;
     if (logo instanceof File) {
       const asset = await writer.assets.upload("image", Buffer.from(await logo.arrayBuffer()), {
         filename: logo.name,

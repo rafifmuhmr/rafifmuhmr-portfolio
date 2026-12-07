@@ -22,7 +22,7 @@ export default async function ServicePage({ params, searchParams }: {
   return (
     <AdminShell title={adding ? "Add service" : service?.title?.en || service?.title?.id || "Edit service"}
       description="Manage the service description, deliverables, and display settings.">
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex min-w-0 max-w-3xl flex-wrap items-center justify-between gap-3">
         <Link href="/desk/services" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeftIcon size={16} aria-hidden /> Services
         </Link>

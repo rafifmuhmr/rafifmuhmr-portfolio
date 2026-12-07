@@ -5,11 +5,11 @@ import Image from "next/image";
 import { AttachmentChip } from "@/components/attachment-chip";
 import { SortableList } from "@/components/sortable-list";
 import { DropZone } from "@/components/drop-zone";
+import { AdminSavedImage } from "../../admin-saved-image";
 import { FullBiographyPreview } from "@/components/full-biography-preview";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useImageAttachment } from "../../use-image-attachment";
 import { AdminMonthPicker } from "../../admin-month-picker";
-import { AdminDocumentStatus } from "../../admin-document-status";
 import { useActionState, useState } from "react";
 import { SimpleDocumentEditor } from "@/components/templates/simple-document-editor";
 import { Button } from "@/components/ui/button";
@@ -45,6 +45,7 @@ export function ArticleForm({ article, canSave, action }: {
     ...item, key: item._key ?? `reference-${index + 1}`,
   })));
   const [cover, setCover] = useState<File | null>(null);
+  const [removeCover, setRemoveCover] = useState(false);
   const attachment = useImageAttachment(cover);
   const [values, setValues] = useState<Record<string, string>>(() => Object.fromEntries([
     ["slug", article.slug ?? ""],
@@ -79,6 +80,7 @@ export function ArticleForm({ article, canSave, action }: {
       if (cover.size > 4 * 1024 * 1024) return { error: "Choose a cover up to 4 MB." };
       form.set("cover", cover);
     }
+    else if (removeCover) form.set("removeCover", "1");
     return action(previous, form);
   }, null);
   const section = sections[sectionIndex];
@@ -90,7 +92,7 @@ export function ArticleForm({ article, canSave, action }: {
     : null;
   const setValue = (key: string, value: string) => setValues((current) => ({ ...current, [key]: value }));
 
-  const previewCover = attachment.previewUrl || article.coverUrl;
+  const previewCover = attachment.previewUrl || (removeCover ? null : article.coverUrl);
   const readingMinutes = getReadingMinutes({
     title: { en: values["title.en"] ?? "", id: values["title.id"] ?? "" },
     description: { en: values["description.en"] ?? "", id: values["description.id"] ?? "" },
@@ -117,7 +119,7 @@ export function ArticleForm({ article, canSave, action }: {
   }
 
   return (
-    <div className="grid max-w-[88rem] min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(18rem,26rem)]">
+    <div className="grid w-full min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,min(68%,60.5rem))_minmax(0,1fr)]">
       <div className="grid min-w-0 gap-6">
         <Card>
           <CardHeader><CardTitle>Article settings</CardTitle></CardHeader>
@@ -129,14 +131,17 @@ export function ArticleForm({ article, canSave, action }: {
             </div>
             <div className="grid gap-2">
               <p id="blog-cover-label" className="text-sm font-medium">Cover image</p>
-              <DropZone role="group" aria-labelledby="blog-cover-label"
-                accept="image/jpeg,image/png,image/webp" maxSize={4 * 1024 * 1024} maxFiles={1}
-                multiple={false} disabled={!canSave || pending}
-                onFilesChange={([file]) => setCover(file ?? null)}
-                renderFile={({ file }, { onRemove }) => (
-                  <AttachmentChip name={file.name} size={file.size} type={file.type}
-                    {...attachment} onRemove={pending ? undefined : onRemove} />
-                )} />
+              <AdminSavedImage url={article.coverUrl} label="Cover image" removed={removeCover} hasFile={Boolean(cover)}
+                disabled={!canSave || pending} onRemoveChange={setRemoveCover}>
+                <DropZone role="group" aria-labelledby="blog-cover-label"
+                  accept="image/jpeg,image/png,image/webp" maxSize={4 * 1024 * 1024} maxFiles={1}
+                  multiple={false} disabled={!canSave || pending}
+                  onFilesChange={([file]) => setCover(file ?? null)}
+                  renderFile={({ file }, { onRemove }) => (
+                    <AttachmentChip name={file.name} size={file.size} type={file.type}
+                      {...attachment} onRemove={pending ? undefined : onRemove} />
+                  )} />
+              </AdminSavedImage>
               <p className="text-xs text-muted-foreground">JPG, PNG, or WebP up to 4 MB.</p>
             </div>
           </CardContent>
@@ -270,9 +275,8 @@ export function ArticleForm({ article, canSave, action }: {
         </form>
       </div>
       <Card className="min-w-0 self-start xl:sticky xl:top-0 xl:max-h-[calc(100dvh-3rem)] xl:overflow-y-auto">
-        <CardHeader className="flex flex-wrap items-center justify-between gap-2">
+        <CardHeader>
           <CardTitle>Article preview</CardTitle>
-          <AdminDocumentStatus published={article.published} draft={article.draft} />
         </CardHeader>
         <CardContent lang={language} className="grid min-w-0 gap-4 wrap-break-word">
           <BlogArticleHeader preview locale={language} date={values.date}
@@ -282,7 +286,7 @@ export function ArticleForm({ article, canSave, action }: {
           {previewCover ? (
             <div className="relative aspect-video overflow-hidden rounded-md bg-muted">
               <Image src={previewCover} alt={values[`coverAlt.${language}`] ?? ""} unoptimized={Boolean(attachment.previewUrl)} fill
-                sizes="(min-width: 1280px) 416px, 100vw" className="object-cover" />
+                sizes="(min-width: 1536px) max(28vw, calc(100vw - 1320px)), (min-width: 1280px) 30vw, 100vw" className="object-cover" />
             </div>
           ) : (
             <div className="grid aspect-video place-items-center rounded-md bg-muted text-sm text-muted-foreground">

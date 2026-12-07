@@ -8,6 +8,7 @@ import { PlusIcon, XIcon } from "lucide-react";
 import { SortableList } from "@/components/sortable-list";
 import { AttachmentChip } from "@/components/attachment-chip";
 import { DropZone } from "@/components/drop-zone";
+import { AdminSavedImage } from "../../admin-saved-image";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -22,7 +23,6 @@ import {
   projectCategories, projectCopyFields, projectCoverMaxBytes, projectCoverTypes, projectFormats,
   projectLocales, projectPlatforms, type EditableProject,
 } from "../project-fields";
-import { AdminDocumentStatus } from "../../admin-document-status";
 
 import { AdminRichTextEditor } from "../../admin-rich-text-editor";
 import { AdminItemList } from "../../admin-item-list";
@@ -108,7 +108,7 @@ export function ProjectForm({ project, canSave, action }: {
 
 
   return (
-    <form onSubmit={handleSubmit} className="grid max-w-6xl items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+    <form onSubmit={handleSubmit} className="grid max-w-3xl xl:max-w-[71.5rem] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
       {result && !pending && <AdminNotice error={result.error} successTitle="Project saved." errorTitle="Could not save project." />}
       <fieldset disabled={disabled} className="grid min-w-0 gap-6">
         <div className="grid gap-4 sm:grid-cols-2">
@@ -143,21 +143,18 @@ export function ProjectForm({ project, canSave, action }: {
         </div>
         <div className="grid gap-2">
           <p id="project-cover-label" className="text-sm font-medium">Cover image</p>
-          <DropZone role="group" aria-labelledby="project-cover-label"
-            accept={projectCoverTypes.join(",")} maxSize={projectCoverMaxBytes} maxFiles={1}
-            multiple={false} disabled={!canSave || pending}
-            renderFile={({ file }, { onRemove }) => (
-              <AttachmentChip name={file.name} size={file.size} type={file.type}
-                {...coverAttachment} onRemove={pending ? undefined : onRemove} />
-            )}
-            onFilesChange={([file]) => setCover(file)} />
+          <AdminSavedImage url={project.coverUrl} label="Cover image" removed={removeCover} hasFile={Boolean(cover)}
+            disabled={!canSave || pending} onRemoveChange={setRemoveCover}>
+            <DropZone role="group" aria-labelledby="project-cover-label"
+              accept={projectCoverTypes.join(",")} maxSize={projectCoverMaxBytes} maxFiles={1}
+              multiple={false} disabled={!canSave || pending}
+              renderFile={({ file }, { onRemove }) => (
+                <AttachmentChip name={file.name} size={file.size} type={file.type}
+                  {...coverAttachment} onRemove={pending ? undefined : onRemove} />
+              )}
+              onFilesChange={([file]) => setCover(file)} />
+          </AdminSavedImage>
           <p className="text-sm text-muted-foreground">JPG, PNG, or WebP up to 4 MB.</p>
-          {project.coverUrl && !cover && (
-            <Button type="button" variant="outline" size="sm" className="justify-self-start"
-              onClick={() => setRemoveCover(!removeCover)}>
-              {removeCover ? "Keep current cover" : "Remove current cover"}
-            </Button>
-          )}
         </div>
         <section className="grid gap-2" aria-labelledby="project-gallery-label">
           <h2 id="project-gallery-label" className="text-sm font-medium">Gallery</h2>
@@ -260,10 +257,9 @@ export function ProjectForm({ project, canSave, action }: {
           </Button>
         </div>
       </fieldset>
-      <Card className="lg:sticky lg:top-6">
-        <CardHeader className="flex flex-wrap items-center justify-between gap-2">
+      <Card className="xl:sticky xl:top-6">
+        <CardHeader>
           <CardTitle>Project preview</CardTitle>
-          <AdminDocumentStatus {...project} />
         </CardHeader>
         <CardContent lang={language} className="grid min-w-0 gap-4 wrap-break-word">
           <div className="space-y-1">

@@ -44,7 +44,7 @@ export async function saveEducation(target: { id: string; revision: Revision } |
 
   const logo = data.get("logo");
   if (logo !== null && (!(logo instanceof File) || !logo.size || logo.size > logoByteLimit || !logoTypes.includes(logo.type))) {
-    return { error: "Choose a JPG, PNG, or WebP logo up to 4 MB." };
+    return { error: "Choose a JPG, PNG, WebP, or SVG logo up to 4 MB." };
   }
   const id = target?.id ?? `education-${crypto.randomUUID()}`;
   const draftId = `drafts.${id}`;
@@ -62,9 +62,11 @@ export async function saveEducation(target: { id: string; revision: Revision } |
         filename: logo.name,
         contentType: logo.type,
       });
+      fields.hideDefaultLogo = undefined;
       fields.logo = { _type: "image", asset: { _type: "reference", _ref: asset._id } };
     } else if (data.get("remove.logo") === "1") {
       fields.logo = undefined;
+      fields.hideDefaultLogo = true;
     }
     const cleared = Object.keys(fields).filter((key) => fields[key] === undefined);
     const values = Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== undefined));

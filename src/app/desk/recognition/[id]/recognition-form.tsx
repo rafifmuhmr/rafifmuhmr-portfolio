@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { recognitionLogo } from "@/config/recognition";
 import { recognitionCategories } from "@/lib/recognition-content";
 import { AdminItemList } from "../../admin-item-list";
 import { AdminLogoField, type LogoSelection } from "../../admin-logo-field";
@@ -20,6 +21,7 @@ export function RecognitionForm({ recognition, canWrite, action }: {
   canWrite: boolean;
   action: (previous: Result | null, data: FormData) => Promise<Result>;
 }) {
+  const [issuer, setIssuer] = useState(recognition.issuer ?? "");
   const [logo, setLogo] = useState<LogoSelection>({});
   const [result, submit, pending] = useActionState(action, null);
   const disabled = !canWrite || pending;
@@ -49,7 +51,7 @@ export function RecognitionForm({ recognition, canWrite, action }: {
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="issuer">Issuer</Label>
-                <Input id="issuer" name="issuer" defaultValue={recognition.issuer ?? ""} />
+                <Input id="issuer" name="issuer" value={issuer} onChange={(event) => setIssuer(event.target.value)} />
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="category">Category</Label>
@@ -75,7 +77,8 @@ export function RecognitionForm({ recognition, canWrite, action }: {
                 <p className="text-xs text-muted-foreground">Lower numbers appear first.</p>
               </div>
             </div>
-            <AdminLogoField name="logo" label="Issuer logo" url={recognition.logoUrl} selection={logo} disabled={disabled} onChange={setLogo} />
+            <AdminLogoField name="logo" label="Issuer logo" url={recognition.logoUrl}
+              fallbackUrl={recognitionLogo(issuer.trim())} selection={logo} disabled={disabled} onChange={setLogo} />
           </CardContent>
         </Card>
         <AdminItemList name="tags" label="Tags" values={recognition.tags} />
