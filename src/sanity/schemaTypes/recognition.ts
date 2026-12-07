@@ -26,6 +26,7 @@ export const recognition = defineType({
     }),
     defineField({ name: "credentialUrl", type: "url", validation: (rule) => rule.uri({ scheme: ["https", "http"] }) }),
     defineField({ name: "logo", title: "Issuer logo", type: "image" }),
+    defineField({ name: "hideDefaultLogo", title: "Hide default logo", type: "boolean" }),
     defineField({ name: "tags", type: "array", of: [defineArrayMember({ type: "string" })], validation: (rule) => rule.unique() }),
     defineField({ name: "order", type: "number", initialValue: 100, validation: (rule) => rule.required().integer().min(1) }),
   ],

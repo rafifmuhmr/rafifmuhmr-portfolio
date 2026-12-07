@@ -37,7 +37,7 @@ export async function getExperience(): Promise<Experience[]> {
       const companies = await client.withConfig({ useCdn: false, perspective: "published" }).fetch<PublishedExperience[]>(
         `*[_type == "experience"] | order(coalesce(order, 100) asc, _id asc) {
           "id": _id, companyName, companyWebsite, location, isCurrentEmployer,
-          "companyLogo": logo.asset->url, "companyLogoDark": logoDark.asset->url,
+          "companyLogo": coalesce(logo.asset->url, select(hideDefaultLogo == true => "")), "companyLogoDark": coalesce(logoDark.asset->url, select(hideDefaultLogoDark == true => "")),
           positions[]{"id": _key, title, employmentType, description, skills, start, end, icon}
         }`,
         {},

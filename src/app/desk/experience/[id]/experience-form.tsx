@@ -85,8 +85,9 @@ function PositionFields({ position, index, disabled, remove }: {
   );
 }
 
-export function ExperienceForm({ experience, canWrite, action }: {
+export function ExperienceForm({ experience, defaultLogos, canWrite, action }: {
   experience: Partial<ExperienceEntry>;
+  defaultLogos: { light?: string; dark?: string };
   canWrite: boolean;
   action: (previous: Result | null, data: FormData) => Promise<Result>;
 }) {
@@ -135,11 +136,12 @@ export function ExperienceForm({ experience, canWrite, action }: {
             <div className="grid items-start gap-4 sm:grid-cols-2">
               {logoFields.map(({ key, label }) => (
                 <AdminLogoField key={key} name={key} label={label} url={key === "logo" ? experience.logoUrl : experience.logoDarkUrl}
+                  fallbackUrl={key === "logo" ? defaultLogos.light : defaultLogos.dark}
                   disabled={disabled} selection={logos[key]} onChange={(selection) => setLogos((current) => ({ ...current, [key]: selection }))} />
               ))}
             </div>
             <p role={tooLarge ? "alert" : undefined} className={`text-xs ${tooLarge ? "text-destructive" : "text-muted-foreground"}`}>
-              {tooLarge ? "The selected logos exceed 4 MB. Remove a file or pick smaller images." : "JPG, PNG, or WebP. Up to 4 MB total per save."}
+              {tooLarge ? "The selected logos exceed 4 MB. Remove a file or pick smaller images." : "JPG, PNG, WebP, or SVG. Up to 4 MB total per save."}
             </p>
           </CardContent>
         </Card>

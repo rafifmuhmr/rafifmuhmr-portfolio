@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useActionState, useState } from "react";
 import { AttachmentChip } from "@/components/attachment-chip";
 import { DropZone } from "@/components/drop-zone";
+import { AdminSavedImage } from "../admin-saved-image";
 import { SortableList } from "@/components/sortable-list";
 import { getRoleOrder, roleLabelMaxLength } from "@/lib/about-roles";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -43,6 +44,7 @@ export function ProfileForm({ profile, canSave, action }: {
     })));
   const [clipboardNotice, setClipboardNotice] = useState("");
   const [photo, setPhoto] = useState<File | null>(null);
+  const [removePhoto, setRemovePhoto] = useState(false);
   const attachment = useImageAttachment(photo);
   const { previewUrl } = attachment;
   const [result, submit, pending] = useActionState(async (previous: SaveResult, data: FormData) => {
@@ -60,6 +62,7 @@ export function ProfileForm({ profile, canSave, action }: {
     }
     if (bytes > 5_900_000) return { error: "Use smaller biography images or a smaller profile photo." };
     if (photo) data.set("photo", photo);
+    else if (removePhoto) data.set("removePhoto", "1");
     return action(previous, data);
   }, null);
 
@@ -74,27 +77,30 @@ export function ProfileForm({ profile, canSave, action }: {
         </div>
         <div className="grid gap-2">
           <p id="profile-photo-label" className="text-sm font-medium">Profile photo</p>
-          <DropZone
-            role="group"
-            aria-labelledby="profile-photo-label"
-            accept="image/jpeg,image/png,image/webp"
-            maxSize={photoMaxBytes}
-            maxFiles={1}
-            multiple={false}
-            disabled={!canSave || pending}
-            renderFile={({ file }, { onRemove }) => (
-              <AttachmentChip
-                name={file.name}
-                title={file.name}
-                size={file.size}
-                type={file.type}
-                {...attachment}
-                onRemove={pending ? undefined : onRemove}
-              />
-            )}
-            onFilesChange={([selected]) => setPhoto(selected ?? null)}
-          />
-          <p className="text-sm text-muted-foreground">JPG, PNG, or WebP up to 5 MB. Leave empty to keep your current photo.</p>
+          <AdminSavedImage url={profile.photoUrl} label="Profile photo" removed={removePhoto} hasFile={Boolean(photo)}
+            disabled={!canSave || pending} onRemoveChange={setRemovePhoto}>
+            <DropZone
+              role="group"
+              aria-labelledby="profile-photo-label"
+              accept="image/jpeg,image/png,image/webp"
+              maxSize={photoMaxBytes}
+              maxFiles={1}
+              multiple={false}
+              disabled={!canSave || pending}
+              renderFile={({ file }, { onRemove }) => (
+                <AttachmentChip
+                  name={file.name}
+                  title={file.name}
+                  size={file.size}
+                  type={file.type}
+                  {...attachment}
+                  onRemove={pending ? undefined : onRemove}
+                />
+              )}
+              onFilesChange={([selected]) => setPhoto(selected ?? null)}
+            />
+          </AdminSavedImage>
+          <p className="text-sm text-muted-foreground">JPG, PNG, or WebP up to 5 MB.</p>
         </div>
         {roles.map(({ id, labels }) => (
           <div key={id} hidden>
@@ -222,7 +228,7 @@ export function ProfileForm({ profile, canSave, action }: {
 
         </CardHeader>
         <CardContent className="grid min-w-0 gap-4 wrap-break-word">
-          <Image src={previewUrl || profile.photoUrl || "/images/rafifmuhmr-pp.png"} alt="" width={76} height={76} unoptimized className="size-19 rounded-xl object-cover" />
+          <Image src={previewUrl || (!removePhoto && profile.photoUrl) || "/images/rafifmuhmr-pp.png"} alt="" width={76} height={76} unoptimized className="size-19 rounded-xl object-cover" />
           <p className="text-xl font-semibold">{name}</p>
           <ul className="text-sm text-muted-foreground">
             {roles.map(({ id, labels }) => <li key={id}>{labels[locale]}</li>)}

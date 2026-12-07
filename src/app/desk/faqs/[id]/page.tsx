@@ -22,7 +22,7 @@ export default async function FaqPage({ params, searchParams }: {
   return (
     <AdminShell title={adding ? "Add FAQ" : faq?.question?.en || faq?.question?.id || "Edit FAQ"}
       description="Edit the question, answer, and display order.">
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex min-w-0 max-w-3xl flex-wrap items-center justify-between gap-3">
         <Link href="/desk/faqs" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeftIcon size={16} aria-hidden /> FAQs
         </Link>

@@ -24,7 +24,7 @@ export default async function RecognitionListPage() {
   const issuers = recognitionIssuers(entries).map(({ key, name, entries }) => ({
     key,
     name,
-    logo: entries.find((entry) => entry.logoUrl)?.logoUrl ?? recognitionLogo(name),
+    logo: entries.find((entry) => entry.logoUrl)?.logoUrl ?? (entries.some((entry) => entry.logoUrl == null) ? recognitionLogo(name) : undefined),
     count: entries.length,
     searchText: entries.flatMap(({ title, category, tags }) => [title, category, ...(tags ?? [])]).join(" "),
   }));

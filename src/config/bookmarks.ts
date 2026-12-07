@@ -55,3 +55,18 @@ export const bookmarkGroups = [
     { id: "detail", title: "Detail", href: "https://detail.design/", logo: "/images/bookmarks/detail.svg", monochrome: true },
   ] },
 ] as const;
+
+const builtInLogos = new Map<string, { light?: string; dark?: string }>();
+for (const { items } of bookmarkGroups) {
+  for (const item of items) {
+    if ("logo" in item && item.logo) {
+      builtInLogos.set(`bookmark-${item.id}`, "lightLogo" in item && item.lightLogo
+        ? { light: item.lightLogo, dark: item.logo }
+        : { light: item.logo });
+    }
+  }
+}
+
+export function bookmarkLogo(id: string) {
+  return builtInLogos.get(id);
+}

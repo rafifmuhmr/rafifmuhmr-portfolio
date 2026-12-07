@@ -28,7 +28,7 @@ function experienceEntry(id: string, { draft, published }: Versions): Experience
 
 export async function readExperiences() {
   const docs = await experienceClient().fetch<ExperienceDocument[]>(
-    '*[_type == "experience" && !(_id in path("versions.**"))]{_id, _rev, companyName, order, positions[]{title}, "logoUrl": logo.asset->url, "logoDarkUrl": logoDark.asset->url}',
+    '*[_type == "experience" && !(_id in path("versions.**"))]{_id, _rev, companyName, order, positions[]{title}, "logoUrl": coalesce(logo.asset->url, select(hideDefaultLogo == true => "")), "logoDarkUrl": coalesce(logoDark.asset->url, select(hideDefaultLogoDark == true => ""))}',
     {},
     { cache: "no-store" },
   );
@@ -47,7 +47,7 @@ export async function readExperiences() {
 
 export async function getExperienceVersions(id: string, writer = experienceClient()) {
   const docs = await writer.fetch<ExperienceDocument[]>(
-    '*[_type == "experience" && _id in [$id, $draftId]]{..., "logoUrl": logo.asset->url, "logoDarkUrl": logoDark.asset->url}',
+    '*[_type == "experience" && _id in [$id, $draftId]]{..., "logoUrl": coalesce(logo.asset->url, select(hideDefaultLogo == true => "")), "logoDarkUrl": coalesce(logoDark.asset->url, select(hideDefaultLogoDark == true => ""))}',
     { id, draftId: `drafts.${id}` },
     { cache: "no-store" },
   );

@@ -9,7 +9,11 @@ const logos: Record<string, { light: string; dark?: string }> = {
 
 export function experienceLogos(id: string, light?: string | null, dark?: string | null) {
   const fallback = Object.hasOwn(logos, id) ? logos[id] : undefined;
-  return { light: light ?? fallback?.light ?? dark ?? undefined, dark: dark ?? (light ? undefined : fallback?.dark) };
+  // An empty stored URL suppresses the corresponding local fallback.
+  return {
+    light: (light ?? fallback?.light ?? dark) || undefined,
+    dark: (dark ?? (light ? undefined : fallback?.dark)) || undefined,
+  };
 }
 
 export function localExperience(t: (key: string) => string, skills: (key: string) => string[]) {

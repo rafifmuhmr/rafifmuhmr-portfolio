@@ -9,7 +9,8 @@ import Image from "next/image";
 import { BookDetailContent } from "@/app/[locale]/bookshelf/book-detail-content";
 import { AttachmentChip } from "@/components/attachment-chip";
 import { DropZone } from "@/components/drop-zone";
-import { logoByteLimit, logoTypes } from "../../admin-logo-options";
+import { AdminSavedImage } from "../../admin-saved-image";
+import { logoByteLimit, rasterImageTypes } from "../../admin-logo-options";
 import { useImageAttachment } from "../../use-image-attachment";
 import { slugFromTitle } from "@/lib/content-slug";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -30,6 +31,7 @@ export function BookForm({ book, canWrite, action }: {
   action: (previous: Result | null, data: FormData) => Promise<Result>;
 }) {
   const [cover, setCover] = useState<File>();
+  const [removeCover, setRemoveCover] = useState(false);
   const attachment = useImageAttachment(cover);
   const [title, setTitle] = useState(book.title ?? "");
   const [locale, setLocale] = useState<(typeof bookLocales)[number]>("en");
@@ -56,7 +58,7 @@ export function BookForm({ book, canWrite, action }: {
   };
   const [customSlug, setCustomSlug] = useState(book.slug?.current);
   const slug = customSlug ?? slugFromTitle(title, 160);
-  const coverUrl = attachment.previewUrl ?? book.coverUrl;
+  const coverUrl = attachment.previewUrl ?? (removeCover ? undefined : book.coverUrl);
   const [result, submit, pending] = useActionState(action, null);
   const disabled = !canWrite || pending;
 
@@ -67,11 +69,12 @@ export function BookForm({ book, canWrite, action }: {
     const submitter = (event.nativeEvent as SubmitEvent).submitter;
     data.set("intent", submitter instanceof HTMLButtonElement ? submitter.value : "draft");
     if (cover) data.set("cover", cover);
+    else if (removeCover) data.set("removeCover", "1");
     startTransition(() => submit(data));
   }
 
   return (
-    <form className="grid min-w-0 max-w-6xl items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]" onSubmit={handleSubmit}>
+    <form className="grid min-w-0 max-w-3xl xl:max-w-[71.5rem] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]" onSubmit={handleSubmit}>
       {result && !pending && <AdminNotice error={result.error} errorTitle="Could not save book." successTitle="Book saved." />}
       <fieldset disabled={disabled} className="grid min-w-0 gap-6">
         <Card>
@@ -115,10 +118,13 @@ export function BookForm({ book, canWrite, action }: {
             </div>
             <section className="grid gap-2" aria-labelledby="book-cover-label">
               <h3 id="book-cover-label" className="text-sm font-medium">Cover image</h3>
-              <DropZone role="group" aria-labelledby="book-cover-label" accept={logoTypes.join(",")} maxSize={logoByteLimit}
-                maxFiles={1} multiple={false} disabled={disabled} onFilesChange={([file]) => setCover(file)}
-                renderFile={({ file }, { onRemove }) => <AttachmentChip name={file.name} size={file.size} type={file.type}
-                  {...attachment} onRemove={onRemove} />} />
+              <AdminSavedImage url={book.coverUrl} label="Cover image" removed={removeCover} hasFile={Boolean(cover)}
+                disabled={disabled} onRemoveChange={setRemoveCover}>
+                <DropZone role="group" aria-labelledby="book-cover-label" accept={rasterImageTypes.join(",")} maxSize={logoByteLimit}
+                  maxFiles={1} multiple={false} disabled={disabled} onFilesChange={([file]) => setCover(file)}
+                  renderFile={({ file }, { onRemove }) => <AttachmentChip name={file.name} size={file.size} type={file.type}
+                    {...attachment} onRemove={onRemove} />} />
+              </AdminSavedImage>
             </section>
           </CardContent>
         </Card>

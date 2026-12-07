@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { PlusIcon } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { bookmarkGroups } from "@/config/bookmarks";
+import { bookmarkLogo } from "@/config/bookmarks";
 import { AdminOrderedTable } from "../admin-ordered-table";
 import { AdminShell } from "../admin-shell";
 import { requireAdmin } from "../auth";
@@ -10,17 +10,6 @@ import { bookmarkCategories } from "./bookmark-fields";
 import { readBookmarkEntries, bookmarkWriteToken } from "./bookmark-data";
 
 const description = "Manage the links displayed on your portfolio.";
-const builtInLogos = new Map<string, { light?: string; dark?: string }>();
-for (const { items } of bookmarkGroups) {
-  for (const item of items) {
-    if ("logo" in item && item.logo) {
-      builtInLogos.set(`bookmark-${item.id}`, "lightLogo" in item && item.lightLogo
-        ? { light: item.lightLogo, dark: item.logo }
-        : { light: item.logo });
-    }
-  }
-}
-
 export default async function BookmarksPage() {
   await requireAdmin();
   const bookmarks = await readBookmarkEntries().catch(() => null);
@@ -40,7 +29,7 @@ export default async function BookmarksPage() {
     ...entry, id, title: { en: title },
     category: bookmarkCategories.find(({ value }) => value === category)?.label,
     searchText: [href, category].filter(Boolean).join(" "),
-    logo: logoUrl ? { light: logoUrl } : builtInLogos.get(id),
+    logo: logoUrl == null ? bookmarkLogo(id) : { light: logoUrl },
   }));
 
   return <AdminShell><AdminOrderedTable entries={entries} addAction={add} canWrite={Boolean(bookmarkWriteToken())}

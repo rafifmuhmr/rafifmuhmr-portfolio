@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { educationLogo } from "@/config/education";
 import { parseCompactMarkdown } from "@/lib/compact-markdown";
 import { AdminItemList } from "../../admin-item-list";
 import { AdminLogoField, type LogoSelection } from "../../admin-logo-field";
@@ -66,7 +67,8 @@ export function EducationForm({ education, canWrite, action }: {
                 <p className="text-xs text-muted-foreground">Lower numbers appear first.</p>
               </div>
             </div>
-            <AdminLogoField name="logo" label="School logo" url={education.logoUrl} selection={logo} disabled={disabled} onChange={setLogo} />
+            <AdminLogoField name="logo" label="School logo" url={education.logoUrl}
+              fallbackUrl={education.id ? educationLogo(education.id) : undefined} selection={logo} disabled={disabled} onChange={setLogo} />
           </CardContent>
         </Card>
         <Tabs defaultValue="en" className="min-w-0 gap-4">

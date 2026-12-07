@@ -28,7 +28,7 @@ function educationEntry(id: string, { draft, published }: Versions): EducationEn
 
 export async function readEducationEntries() {
   const docs = await educationClient().fetch<EducationDocument[]>(
-    '*[_type == "education" && !(_id in path("versions.**"))]{_id, _rev, school, order, degree, fieldOfStudy, "logoUrl": logo.asset->url}',
+    '*[_type == "education" && !(_id in path("versions.**"))]{_id, _rev, school, order, degree, fieldOfStudy, "logoUrl": coalesce(logo.asset->url, select(hideDefaultLogo == true => ""))}',
     {},
     { cache: "no-store" },
   );
@@ -47,7 +47,7 @@ export async function readEducationEntries() {
 
 export async function getEducationVersions(id: string, writer = educationClient()) {
   const docs = await writer.fetch<EducationDocument[]>(
-    '*[_type == "education" && _id in [$id, $draftId]]{..., "logoUrl": logo.asset->url}',
+    '*[_type == "education" && _id in [$id, $draftId]]{..., "logoUrl": coalesce(logo.asset->url, select(hideDefaultLogo == true => ""))}',
     { id, draftId: `drafts.${id}` },
     { cache: "no-store" },
   );

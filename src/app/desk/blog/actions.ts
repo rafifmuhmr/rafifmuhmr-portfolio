@@ -61,6 +61,8 @@ export async function saveBlogArticle(id: string, revision: string, _previous: {
     if (file instanceof File && (file.size > 4 * 1024 * 1024 || !imageTypes.includes(file.type))) {
       return { error: "Choose a JPG, PNG, or WebP cover up to 4 MB." };
     }
+    const removeCover = form.get("removeCover") === "1" && !(file instanceof File && file.size);
+    if (removeCover && !savingDraft) return { error: "Add a replacement cover before updating the published article." };
     if (locales.some((locale) => coverAlt[locale].length > 300
       || (!savingDraft && (article.cover?.asset?._ref || file instanceof File) && !coverAlt[locale]))) {
       return { error: "Enter cover alt text in both languages, up to 300 characters." };
@@ -122,7 +124,7 @@ export async function saveBlogArticle(id: string, revision: string, _previous: {
       };
     });
 
-    let cover = article.cover;
+    let cover = removeCover ? undefined : article.cover;
     if (file instanceof File && file.size) {
       const asset = await writer.assets.upload("image", Buffer.from(await file.arrayBuffer()), {
         filename: file.name, contentType: file.type,
@@ -144,11 +146,13 @@ export async function saveBlogArticle(id: string, revision: string, _previous: {
       }
       const metadata = new Set(["_id", "_rev", "_createdAt", "_updatedAt", "_type", "coverUrl", "published", "draft"]);
       if (coverChanged) metadata.add("coverCredit");
+      if (removeCover) metadata.add("cover");
       const fields = Object.fromEntries(Object.entries(article).filter(([field]) => !metadata.has(field)));
       await writer.create({ ...fields, ...changes, _id: `drafts.${id}`, _type: "blogArticle" });
     } else {
       const patch = writer.patch(article._id).ifRevisionId(revision).set(changes);
-      if (coverChanged) patch.unset(["coverCredit"]);
+      if (removeCover) patch.unset(["cover", "coverCredit"]);
+      else if (coverChanged) patch.unset(["coverCredit"]);
       await patch.commit();
     }
   } catch (error) {

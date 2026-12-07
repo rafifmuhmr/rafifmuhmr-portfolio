@@ -22,7 +22,7 @@ export default async function BookPage({ params, searchParams }: {
   return (
     <AdminShell title={adding ? "Add book" : book?.title || "Edit book"}
       description="Edit the book details, cover, and localized descriptions.">
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex min-w-0 max-w-3xl xl:max-w-[71.5rem] flex-wrap items-center justify-between gap-3">
         <Link href="/desk/bookshelf" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeftIcon size={16} aria-hidden /> Bookshelf
         </Link>

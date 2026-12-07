@@ -2,6 +2,10 @@ import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
 const nextConfig: NextConfig = {
+  // Bun cannot load Turbopack's generated database package aliases in dev.
+  ...(process.env.NODE_ENV === "development" && process.versions.bun
+    ? { transpilePackages: ["@prisma/client", "pg"] }
+    : {}),
   async redirects() {
     return [
       {

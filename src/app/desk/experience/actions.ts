@@ -66,7 +66,7 @@ export async function saveExperience(target: { id: string; revision: Revision } 
   for (const { key } of logoFields) {
     const file = data.get(key);
     if (file === null) continue;
-    if (!(file instanceof File) || !file.size || !logoTypes.includes(file.type)) return { error: "Choose JPG, PNG, or WebP logos." };
+    if (!(file instanceof File) || !file.size || !logoTypes.includes(file.type)) return { error: "Choose JPG, PNG, WebP, or SVG logos." };
     uploads.set(key, file);
   }
   if ([...uploads.values()].reduce((total, file) => total + file.size, 0) > logoByteLimit) {
@@ -86,14 +86,17 @@ export async function saveExperience(target: { id: string; revision: Revision } 
     const fields: Record<string, unknown> = { ...changes };
     for (const { key } of logoFields) {
       const file = uploads.get(key);
+      const hideDefault = key === "logo" ? "hideDefaultLogo" : "hideDefaultLogoDark";
       if (file) {
         const asset = await writer.assets.upload("image", Buffer.from(await file.arrayBuffer()), {
           filename: file.name,
           contentType: file.type,
         });
+        fields[hideDefault] = undefined;
         fields[key] = { _type: "image", asset: { _type: "reference", _ref: asset._id } };
       } else if (data.get(`remove.${key}`) === "1") {
         fields[key] = undefined;
+        fields[hideDefault] = true;
       }
     }
     const cleared = Object.keys(fields).filter((key) => fields[key] === undefined);

@@ -20,6 +20,7 @@ type PublishedBookmark = Pick<BookmarkItem, "id" | "title" | "href"> & {
   category: Category;
   description: Record<"en" | "id", string>;
   uploadedLogo: string | null;
+  hideDefaultLogo?: boolean;
 };
 
 const builtInItems = new Map<string, Omit<BookmarkItem, "description">>();
@@ -39,7 +40,7 @@ export async function getBookmarkGroups(locale: "en" | "id") {
       const bookmarks = await client.withConfig({ useCdn: false, perspective: "published" }).fetch<PublishedBookmark[]>(
         `*[_type == "bookmark" && defined(href) && defined(title) && defined(description.en) && defined(description.id)]
           | order(coalesce(order, 100) asc, title asc, _id asc) {
-            "id": _id, title, href, description, category, "uploadedLogo": logo.asset->url
+            "id": _id, title, href, description, category, hideDefaultLogo, "uploadedLogo": logo.asset->url
           }`,
         {},
         { next: { revalidate: 60 } },
@@ -48,10 +49,10 @@ export async function getBookmarkGroups(locale: "en" | "id") {
       return bookmarkGroups.map(({ category }) => ({
         category,
         items: bookmarks.filter((bookmark) => bookmark.category === category && isWebUrl(bookmark.href))
-          .map(({ id, title, href, description, uploadedLogo }): BookmarkItem => {
+          .map(({ id, title, href, description, uploadedLogo, hideDefaultLogo }): BookmarkItem => {
             const builtIn = builtInItems.get(id);
             return {
-              ...builtIn,
+              ...(hideDefaultLogo ? undefined : builtIn),
               id: builtIn?.id ?? id,
               title,
               href,

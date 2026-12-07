@@ -28,7 +28,7 @@ export async function getEducation(): Promise<Education[]> {
     const { client } = await import("@/sanity/lib/client");
     const schools = await client.withConfig({ useCdn: false, perspective: "published" }).fetch<PublishedEducation[]>(
       `*[_type == "education"] | order(coalesce(order, 100) asc, _id asc) {
-        "id": _id, school, website, "logo": logo.asset->url,
+        "id": _id, school, website, "logo": coalesce(logo.asset->url, select(hideDefaultLogo == true => "")),
         start, end, level, degree, fieldOfStudy, description, skills
       }`,
       {},

@@ -11,7 +11,7 @@ export async function getRecognitions(): Promise<RecognitionEntry[]> {
     const { client } = await import("@/sanity/lib/client");
     const entries = await client.withConfig({ useCdn: false, perspective: "published" }).fetch<RecognitionEntry[]>(
       `*[_type == "recognition"] | order(coalesce(order, 100) asc, _id asc) {
-        "id": _id, title, issuer, issued, category, tags, credentialUrl, "logo": logo.asset->url
+        "id": _id, title, issuer, issued, category, tags, credentialUrl, "logo": coalesce(logo.asset->url, select(hideDefaultLogo == true => ""))
       }`,
       {},
       { next: { revalidate: 60, tags: [recognitionTag] } },

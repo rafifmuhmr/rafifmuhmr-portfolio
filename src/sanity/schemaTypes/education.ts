@@ -24,6 +24,7 @@ export const education = defineType({
     defineField({ name: "school", type: "string", validation: (rule) => rule.required() }),
     defineField({ name: "website", type: "url", validation: (rule) => rule.uri({ scheme: ["https", "http"] }) }),
     defineField({ name: "logo", type: "image" }),
+    defineField({ name: "hideDefaultLogo", title: "Hide default logo", type: "boolean" }),
     defineField({ name: "order", type: "number", initialValue: 100, validation: (rule) => rule.required().integer().min(1) }),
     defineField({ name: "start", type: "string", description: "MM.YYYY", validation: (rule) => rule.required().regex(month) }),
     defineField({ name: "end", type: "string", description: "MM.YYYY", validation: (rule) => rule.required().regex(month) }),

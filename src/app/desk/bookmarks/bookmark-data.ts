@@ -28,7 +28,7 @@ function bookmarkEntry(id: string, { draft, published }: Versions): BookmarkReco
 
 export async function readBookmarkEntries() {
   const docs = await bookmarkClient().fetch<BookmarkDocument[]>(
-    '*[_type == "bookmark" && !(_id in path("versions.**"))]{_id, _rev, title, href, description, category, order, "logoUrl": logo.asset->url}',
+    '*[_type == "bookmark" && !(_id in path("versions.**"))]{_id, _rev, title, href, description, category, order, "logoUrl": coalesce(logo.asset->url, select(hideDefaultLogo == true => ""))}',
     {},
     { cache: "no-store" },
   );
@@ -47,7 +47,7 @@ export async function readBookmarkEntries() {
 
 export async function getBookmarkVersions(id: string, writer = bookmarkClient()) {
   const docs = await writer.fetch<BookmarkDocument[]>(
-    '*[_type == "bookmark" && _id in [$id, $draftId]]{..., "logoUrl": logo.asset->url}',
+    '*[_type == "bookmark" && _id in [$id, $draftId]]{..., "logoUrl": coalesce(logo.asset->url, select(hideDefaultLogo == true => ""))}',
     { id, draftId: `drafts.${id}` },
     { cache: "no-store" },
   );
